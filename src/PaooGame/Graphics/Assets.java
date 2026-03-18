@@ -1,6 +1,7 @@
 package PaooGame.Graphics;
 
 import java.awt.image.BufferedImage;
+import java.nio.Buffer;
 
 /*! \class public class Assets
     \brief Clasa incarca fiecare element grafic necesar jocului.
@@ -9,47 +10,84 @@ import java.awt.image.BufferedImage;
  */
 public class Assets
 {
-        /// Referinte catre elementele grafice (dale) utilizate in joc.
-    public static BufferedImage playerLeft;
-    public static BufferedImage playerRight;
-    public static BufferedImage soil;
-    public static BufferedImage grass;
-    public static BufferedImage mountain;
-    public static BufferedImage townGrass;
-    public static BufferedImage townGrassDestroyed;
-    public static BufferedImage townSoil;
-    public static BufferedImage water;
-    public static BufferedImage rockUp;
-    public static BufferedImage rockDown;
-    public static BufferedImage rockLeft;
-    public static BufferedImage rockRight;
-    public static BufferedImage tree;
+    /// Referinte catre elementele grafice (dale) utilizate in joc.
+    public static BufferedImage[][] playerWalk;
+    public static BufferedImage[][] playerIdle;
+    public static BufferedImage[][] playerRun;
+    public static BufferedImage[][] playerAttack;
+    public static BufferedImage[][] playerWalkAndAttack;
+    public static BufferedImage[][] playerRunAndAttack;
+    public static BufferedImage[][] playerHurt;
+    public static BufferedImage[][] playerDie;
 
-    /*! \fn public static void Init()
-        \brief Functia initializaza referintele catre elementele grafice utilizate.
+    // Metodă ajutătoare pentru a extrage un șir de cadre de pe un anumit rând
+    private static BufferedImage[] getAnimationRow(SpriteSheet sheet, int row, int count) {
+        BufferedImage[] frames = new BufferedImage[count];
+        for(int i = 0; i < count; i++) {
+            frames[i] = sheet.crop(i, row);
+        }
+        return frames;
+    }
 
-        Aceasta functie poate fi rescrisa astfel incat elementele grafice incarcate/utilizate
-        sa fie parametrizate. Din acest motiv referintele nu sunt finale.
-     */
     public static void Init()
     {
-            /// Se creaza temporar un obiect SpriteSheet initializat prin intermediul clasei ImageLoader
-        SpriteSheet sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/DungeonTexture/decorative_cracks_coasts_animation.png"));
+        SpriteSheet walkSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Walk_with_shadow.png"));
+        SpriteSheet idleSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Idle_with_shadow.png"));
+        SpriteSheet runSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Run_with_shadow.png"));
+        SpriteSheet attackSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_attack_with_shadow.png"));
+        SpriteSheet walkAndAttackSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Walk_Attack_with_shadow.png"));
+        SpriteSheet runAndAttackSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Run_Attack_with_shadow.png"));
+        SpriteSheet hurtSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Hurt_with_shadow.png"));
+        SpriteSheet dieSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Death_with_shadow.png"));
 
-            /// Se obtin subimaginile corespunzatoare elementelor necesare.
-        grass = sheet.crop(0, 0);
-        soil = sheet.crop(1, 0);
-        water = sheet.crop(2, 0);
-        mountain = sheet.crop(3, 0);
-        townGrass = sheet.crop(0, 1);
-        townGrassDestroyed = sheet.crop(1, 1);
-        townSoil = sheet.crop(2, 1);
-        tree = sheet.crop(3, 1);
-        playerLeft = sheet.crop(0, 2);
-        playerRight = sheet.crop(1, 2);
-        rockUp = sheet.crop(2, 2);
-        rockDown = sheet.crop(3, 2);
-        rockLeft = sheet.crop(0, 3);
-        rockRight = sheet.crop(1, 3);
+        // Fiecare animație are 6 cadre
+        playerWalk = new BufferedImage[4][];
+        playerWalk[0] = getAnimationRow(walkSheet, 0, 6);  // Jos - 6 cadre
+        playerWalk[1] = getAnimationRow(walkSheet, 1, 6);  // Stânga - 6 cadre
+        playerWalk[2] = getAnimationRow(walkSheet, 2, 6); // Dreapta - 6 cadre
+        playerWalk[3] = getAnimationRow(walkSheet, 3, 6); // Sus - 6 cadre
+
+        playerRun = new BufferedImage[4][];
+        playerRun[0] = getAnimationRow(runSheet, 0, 8);
+        playerRun[1] = getAnimationRow(runSheet, 1, 8);
+        playerRun[2] = getAnimationRow(runSheet, 2, 8);
+        playerRun[3] = getAnimationRow(runSheet, 3, 8);
+
+        playerIdle = new BufferedImage[4][];
+        playerIdle[0] = getAnimationRow(idleSheet, 0, 12);
+        playerIdle[1] = getAnimationRow(idleSheet, 1, 12);
+        playerIdle[2] = getAnimationRow(idleSheet, 2, 12);
+        playerIdle[3] = getAnimationRow(idleSheet, 3, 4);
+
+        playerAttack = new BufferedImage[4][];
+        playerAttack[0] = getAnimationRow(attackSheet, 0, 8);
+        playerAttack[1] = getAnimationRow(attackSheet, 1, 8);
+        playerAttack[2] = getAnimationRow(attackSheet, 2, 8);
+        playerAttack[3] = getAnimationRow(attackSheet, 3, 8);
+
+        playerWalkAndAttack = new BufferedImage[4][];
+        playerWalkAndAttack[0] = getAnimationRow(walkAndAttackSheet, 0, 6);
+        playerWalkAndAttack[1] = getAnimationRow(walkAndAttackSheet, 1, 6);
+        playerWalkAndAttack[2] = getAnimationRow(walkAndAttackSheet, 2, 6);
+        playerWalkAndAttack[3] = getAnimationRow(walkAndAttackSheet, 3, 6);
+
+        playerRunAndAttack = new BufferedImage[4][];
+        playerRunAndAttack[0] = getAnimationRow(runAndAttackSheet, 0, 8);
+        playerRunAndAttack[1] = getAnimationRow(runAndAttackSheet, 1, 8);
+        playerRunAndAttack[2] = getAnimationRow(runAndAttackSheet, 2, 8);
+        playerRunAndAttack[3] = getAnimationRow(runAndAttackSheet, 3, 8);
+
+        playerHurt = new BufferedImage[4][];
+        playerHurt[0] = getAnimationRow(hurtSheet, 0, 5);
+        playerHurt[1] = getAnimationRow(hurtSheet, 1, 5);
+        playerHurt[2] = getAnimationRow(hurtSheet, 2, 5);
+        playerHurt[3] = getAnimationRow(hurtSheet, 3, 5);
+
+        playerDie = new BufferedImage[4][];
+        playerDie[0] = getAnimationRow(dieSheet, 0, 7);
+        playerDie[1] = getAnimationRow(dieSheet, 1, 7);
+        playerDie[2] = getAnimationRow(dieSheet, 2, 7);
+        playerDie[3] = getAnimationRow(dieSheet, 3, 7);
+
     }
 }

@@ -1,6 +1,9 @@
 package PaooGame;
 
+import PaooGame.Entities.Player;
+import PaooGame.KeyManager;
 import PaooGame.GameWindow.GameWindow;
+import PaooGame.Graphics.Animation;
 import PaooGame.Graphics.Assets;
 import PaooGame.Tiles.Tile;
 
@@ -43,9 +46,20 @@ import java.awt.image.BufferStrategy;
 public class Game implements Runnable
 {
     private GameWindow      wnd;        /*!< Fereastra in care se va desena tabla jocului*/
-    private boolean         runState;   /*!< Flag ce starea firului de executie.*/
-    private Thread          gameThread; /*!< Referinta catre thread-ul de update si draw al ferestrei*/
-    private BufferStrategy  bs;         /*!< Referinta catre un mecanism cu care se organizeaza memoria complexa pentru un canvas.*/
+    private boolean         runState;   /*!< Flag ce starea firului de execuție.*/
+    private Thread          gameThread; /*!< Referința către thread-ul de update si draw al ferestrei*/
+    private BufferStrategy  bs;         /*!< Referința către un mecanism cu care se organizează memoria complexa pentru un canvas.*/
+
+    private Player player;
+
+    private KeyManager keyManager;
+    private Animation animDown;
+    private Animation animUp;
+    private Animation animLeft;
+    private Animation animRight;
+
+    private Animation currentAnim; // Referință către animația care trebuie desenată
+
     /// Sunt cateva tipuri de "complex buffer strategies", scopul fiind acela de a elimina fenomenul de
     /// flickering (palpaire) a ferestrei.
     /// Modul in care va fi implementata aceasta strategie in cadrul proiectului curent va fi triplu buffer-at
@@ -95,8 +109,16 @@ public class Game implements Runnable
         //wnd = new GameWindow("Schelet Proiect PAOO", 1920, 1080);
             /// Este construita fereastra grafica.
         wnd.BuildGameWindow();
+
+        keyManager = new KeyManager();
+        wnd.GetCanvas().addKeyListener(keyManager); // Adăugăm ascultătorul pe Canvas
+        wnd.GetCanvas().requestFocus();
+        wnd.GetCanvas().setFocusable(true); // Obligatoriu pentru a primi input
+
             /// Se incarca toate elementele grafice (dale)
         Assets.Init();
+
+        player = new Player(this, 100, 100);
     }
 
     /*! \fn public void run()
@@ -115,10 +137,10 @@ public class Game implements Runnable
             /// sau mai bine spus de 60 ori pe secunda.
 
         final int framesPerSecond   = 60; /*!< Constanta intreaga initializata cu numarul de frame-uri pe secunda.*/
-        final double timeFrame      = 1000000000 / framesPerSecond; /*!< Durata unui frame in nanosecunde.*/
+        final double timeFrame      = (double) 1000000000 / framesPerSecond; /*!< Durata unui frame in nanosecunde.*/
 
             /// Atat timp timp cat threadul este pornit Update() & Draw()
-        while (runState == true)
+        while (runState)
         {
                 /// Se obtine timpul curent
             curentTime = System.nanoTime();
@@ -142,7 +164,7 @@ public class Game implements Runnable
      */
     public synchronized void StartGame()
     {
-        if(runState == false)
+        if(!runState)
         {
                 /// Se actualizeaza flagul de stare a threadului
             runState = true;
@@ -166,7 +188,7 @@ public class Game implements Runnable
      */
     public synchronized void StopGame()
     {
-        if(runState == true)
+        if(runState)
         {
                 /// Actualizare stare thread
             runState = false;
@@ -197,7 +219,9 @@ public class Game implements Runnable
      */
     private void Update()
     {
+        keyManager.Update(); // Actualizăm starea tastelor la fiecare frame
 
+        player.Update();
     }
 
     /*! \fn private void Draw()
@@ -207,47 +231,39 @@ public class Game implements Runnable
      */
     private void Draw()
     {
-            /// Returnez bufferStrategy pentru canvasul existent
+        /// Returnez bufferStrategy pentru canvasul existent
         bs = wnd.GetCanvas().getBufferStrategy();
-            /// Verific daca buffer strategy a fost construit sau nu
         if(bs == null)
         {
-                /// Se executa doar la primul apel al metodei Draw()
             try
             {
-                    /// Se construieste tripul buffer
+                /// Se construieste tripul buffer
                 wnd.GetCanvas().createBufferStrategy(3);
                 return;
             }
             catch (Exception e)
             {
-                    /// Afisez informatii despre problema aparuta pentru depanare.
                 e.printStackTrace();
             }
         }
-            /// Se obtine contextul grafic curent in care se poate desena.
+
         g = bs.getDrawGraphics();
-            /// Se sterge ce era
-        g.clearRect(0, 0, wnd.GetWndWidth(), wnd.GetWndHeight());
 
-            /// operatie de desenare
-            // ...............
-            Tile.grassTile.Draw(g, 0 * Tile.TILE_WIDTH, 0);
-            Tile.soilTile.Draw(g, 1 * Tile.TILE_WIDTH, 0);
-            Tile.waterTile.Draw(g, 2 * Tile.TILE_WIDTH, 0);
-            Tile.mountainTile.Draw(g, 3 * Tile.TILE_WIDTH, 0);
-            Tile.treeTile.Draw(g, 4 * Tile.TILE_WIDTH, 0);
+        ///  DOAR PANA PUNEM DALELE
+        g.setColor(Color.WHITE);
+        g.fillRect(0, 0, wnd.GetWndWidth(), wnd.GetWndHeight());
 
-            g.drawRect(1 * Tile.TILE_WIDTH, 1 * Tile.TILE_HEIGHT, Tile.TILE_WIDTH, Tile.TILE_HEIGHT);
+        player.Draw(g);
 
-
-            // end operatie de desenare
-            /// Se afiseaza pe ecran
+        /// Se afiseaza pe ecran
         bs.show();
 
-            /// Elibereaza resursele de memorie aferente contextului grafic curent (zonele de memorie ocupate de
-            /// elementele grafice ce au fost desenate pe canvas).
+        /// Elibereaza resursele de memorie
         g.dispose();
+    }
+
+    public KeyManager GetKeyManager() {
+        return keyManager;
     }
 }
 
