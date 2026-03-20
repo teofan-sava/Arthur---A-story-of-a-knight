@@ -1,5 +1,7 @@
 package PaooGame.Tiles;
 
+import PaooGame.Graphics.Assets;
+
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
@@ -8,17 +10,40 @@ import java.awt.image.BufferedImage;
  */
 public class Tile
 {
-    private static final int NO_TILES   = 32;
+    private static final int NO_TILES   = 500;
     public static Tile[] tiles          = new Tile[NO_TILES];       /*!< Vector de referinte de tipuri de dale.*/
 
-    /// De remarcat ca urmatoarele dale sunt statice si publice. Acest lucru imi permite sa le am incarcate
-    /// o singura data in memorie
-    //public static Tile grassTile        = new GrassTile(0);     /*!< Dala de tip iarba*/
-    //public static Tile mountainTile     = new MountainTile(1);  /*!< Dala de tip munte/piatra*/
-    //public static Tile waterTile        = new WaterTile(2);     /*!< Dala de tip apa*/
-    //public static Tile treeTile         = new TreeTile(3);      /*!< Dala de tip copac*/
-    //public static Tile soilTile         = new SoilTile(4);      /*!< Dala de tip sol/pamant*/
+    public static Tile floor_s_tile = new PodeaTile(79);
 
+    //pereti
+    public static Tile black_wall = new WallTile(Assets.black_wall, 14);
+    //perete din fata
+    public static Tile wallBotLeft = new WallTile(Assets.wallBotLeft,52);
+    public static Tile wallBotMid = new WallTile(Assets.wallBotMid,53);
+    public static Tile wallBotRight = new WallTile(Assets.wallBotRight,54);
+    public static Tile wallMidLeft = new WallTile(Assets.wallMidLeft,39);
+    public static Tile wallMidMid = new WallTile(Assets.wallMidMid,40);
+    public static Tile wallMidRight = new WallTile(Assets.wallMidRight,41);
+    public static Tile wallTopLeft = new WallTile(Assets.wallTopLeft,26);
+    public static Tile wallTopMid  = new WallTile(Assets.wallTopMid,27);
+    public static Tile wallTopRight  = new WallTile(Assets.wallTopRight,28);
+    //perete laterala
+    public static Tile wallLeft  = new WallTile(Assets.wallLeft,13);
+    public static Tile wallRight  = new WallTile(Assets.wallRight,15);
+    //perete spate
+    public static Tile wallBackLeft = new WallTile(Assets.wallBackLeft,0);
+    public static Tile wallBackMid = new WallTile(Assets.wallBackMid,1);
+    public static Tile wallBackRight = new WallTile(Assets.wallBackRight,2);
+    //colturi pereti exteriori
+    public static Tile wallCornerNW = new WallTile(Assets.wallCornerNW, 3);
+    public static Tile wallCornerNE = new WallTile(Assets.wallCornerNE, 5);
+    public static Tile wallCornerSW = new WallTile(Assets.wallCornerSW, 42);
+    public static Tile wallCornerSE = new WallTile(Assets.wallCornerSE, 44);
+    public static Tile walLNW = new WallTile(Assets.wallNW, 16);
+    public static Tile walLNE = new WallTile(Assets.wallNE, 18);
+
+    public static Tile stairs = new StairsTile(114);
+    public static Tile stairsR = new StairsTile(116);
     public static final int TILE_WIDTH  = 48;                       /*!< Latimea unei dale.*/
     public static final int TILE_HEIGHT = 48;                       /*!< Inaltimea unei dale.*/
 
@@ -66,6 +91,10 @@ public class Tile
     public boolean IsSolid()
     {
         return false;
+    }
+    public boolean IsStairs() { return false; }
+    public boolean IsSolidAt(float relativeX, float relativeY) {
+        return IsSolid();
     }
 
     /*! \fn public int GetId()

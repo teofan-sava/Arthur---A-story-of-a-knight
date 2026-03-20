@@ -10,19 +10,21 @@ import java.awt.image.BufferedImage;
  */
 public class SpriteSheet
 {
-    private BufferedImage       spriteSheet;        /*!< Referinta catre obiectul BufferedImage ce contine sprite sheet-ul.*/
-    private static final int    tileWidth   = 64;   /*!< Latimea unei dale din sprite sheet.*/
-    private static final int    tileHeight  = 64;   /*!< Inaltime unei dale din sprite sheet.*/
+    private BufferedImage       spriteSheet;              /*!< Referinta catre obiectul BufferedImage ce contine sprite sheet-ul.*/
+    private int    tileWidth;   /*!< Latimea unei dale din sprite sheet.*/
+    private int    tileHeight;   /*!< Inaltime unei dale din sprite sheet.*/
 
     /*! \fn public SpriteSheet(BufferedImage sheet)
         \brief Constructor, initializeaza spriteSheet.
 
         \param img Un obiect BufferedImage valid.
      */
-    public SpriteSheet(BufferedImage buffImg)
+    public SpriteSheet(BufferedImage buffImg, int tileWidth, int tileHeight)
     {
             /// Retine referinta catre BufferedImage object.
         spriteSheet = buffImg;
+        this.tileHeight = tileHeight;
+        this.tileWidth = tileWidth;
     }
 
     /*! \fn public BufferedImage crop(int x, int y)
@@ -40,4 +42,15 @@ public class SpriteSheet
             /// se obtine inmultind numarul de ordine al dalei cu dimensiunea in pixeli a unei dale.
         return spriteSheet.getSubimage(x * tileWidth, y * tileHeight, tileWidth, tileHeight);
     }
+    public BufferedImage crop(int x, int y, int widthInTiles, int heightInTiles)
+    {
+        //crop pentru o entitate ce nu este o dala, ci mai degraba un obiect
+        return spriteSheet.getSubimage(
+                x * tileWidth,
+                y * tileHeight,
+                widthInTiles * tileWidth,
+                heightInTiles * tileHeight
+        );
+    }
+
 }
