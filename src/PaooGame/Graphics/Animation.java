@@ -44,6 +44,14 @@ public class Animation {
         return index == frames.length - 1;
     }
 
+    public int getCurrentFrameIndex() {
+        return index;
+    }
+
+    public int getFrameCount() {
+        return frames.length;
+    } // Returnează totalul de cadre (6 sau 8)
+
     public BufferedImage GetCurrentFrame() {
         return frames[index];
     }

@@ -1,7 +1,6 @@
 package PaooGame;
 
-import PaooGame.Entities.Gate;
-import PaooGame.Entities.Player;
+import PaooGame.Entities.*;
 import PaooGame.KeyManager;
 import PaooGame.GameWindow.GameWindow;
 import PaooGame.Graphics.Animation;
@@ -18,11 +17,12 @@ public class Game implements Runnable {
     private Thread          gameThread;
     private BufferStrategy  bs;
     private Player          player;
+    private EntityManager entityManager;
 
     private KeyManager      keyManager;
     private Graphics        g;
     private Map             map;
-    private Gate gate;
+    private Gate            gate;
 
     public Game(String title, int width, int height) {
         // Obiectul GameWindow este creat initial, dar fereastra e construita in InitGame()
@@ -45,31 +45,91 @@ public class Game implements Runnable {
         // Initializam harta si jucatorul
         map = new Map("/acesta_este_un_test_Ba.json");
         player = new Player(this, 200, 200);
+        entityManager = new EntityManager(player);
+
+        /// INAMICI DE TEST
+        int numarInamici = 10;
+        int orciSpawnati = 0; // Contorizăm câți orci am pus cu succes pe hartă
+        while (orciSpawnati < numarInamici) {
+            // Generăm coordonate aleatorii
+            float randomX = (float)(Math.random() * 1000 + 200);
+            float randomY = (float)(Math.random() * 800 + 200);
+
+
+            float randomX2 = (float)(Math.random() * 1000 + 200);
+            float randomY2 = (float)(Math.random() * 800 + 200);
+
+            // Creăm orcul temporar
+            Orc1 testOrc = new Orc1(this, randomX, randomY);
+            Orc2 testOrc2 = new Orc2(this, randomX2, randomY2);
+
+            // Verificăm dacă locația este validă (dacă picioarele lui nu sunt în perete)
+            if (testOrc.canMove(randomX, randomY) && !isLocationOccupied(testOrc.getCollisionBounds(0, 0))) {
+                entityManager.addEnemy(testOrc);
+                orciSpawnati++; // Am adăugat unul cu succes, trecem la următorul
+            }
+
+            if (testOrc2.canMove(randomX2, randomY2) && !isLocationOccupied(testOrc2.getCollisionBounds(0, 0))) {
+                entityManager.addEnemy(testOrc2);
+                orciSpawnati++; // Am adăugat unul cu succes, trecem la următorul
+            }
+        }
+
         gate = new Gate(300,300);
     }
+
+    private boolean isLocationOccupied(Rectangle newBounds) {
+        // Verificăm dacă se suprapune cu jucătorul
+        if (newBounds.intersects(player.getCollisionBounds(0, 0))) {
+            return true;
+        }
+
+        // Verificăm dacă se suprapune cu orice inamic deja spawnat
+        for (Enemy e : entityManager.getEnemies()) {
+            if (newBounds.intersects(e.getCollisionBounds(0, 0))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public Map getMap()
     {
         return map;
     }
 
+    @Override
     public void run() {
         InitGame();
 
-        long oldTime = System.nanoTime();
-        long curentTime;
+        int fps = 60;
+        double timePerTick = 1000000000.0 / fps; // Nanosecunde per cadru
+        double delta = 0;
+        long now;
+        long lastTime = System.nanoTime();
 
-        final int framesPerSecond = 60;
-        final double timeFrame = (double) 1000000000 / framesPerSecond;
+        while (runState) { // Verificăm starea de rulare
+            now = System.nanoTime();
+            delta += (now - lastTime) / timePerTick;
+            lastTime = now;
 
-        while (runState) {
-            curentTime = System.nanoTime();
-            if ((curentTime - oldTime) > timeFrame) {
-                Update();
-                Draw();
-                oldTime = curentTime;
+            // Dacă a trecut destul timp pentru un "tick" (update logic)
+            if (delta >= 1) {
+                Update(); // Actualizăm starea jocului
+                Draw();   // Randăm imaginea
+                delta--;
+            }
+
+            // Reducem consumul de CPU (evităm busy-waiting)
+            try {
+                // Lăsăm procesorul să facă și altceva pentru o milisecundă
+                Thread.sleep(1);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
             }
         }
-        StopGame();
+
+        StopGame(); // Oprim thread-ul corect
     }
 
     public synchronized void StartGame() {
@@ -93,8 +153,8 @@ public class Game implements Runnable {
 
     private void Update() {
         keyManager.Update();
-        if (player != null) {
-            player.Update();
+        if (entityManager != null) {
+            entityManager.Update();
         }
     }
 
@@ -107,10 +167,6 @@ public class Game implements Runnable {
         }
         g = bs.getDrawGraphics();
 
-
-        //g.setColor(Color.WHITE);
-      //  g.fillRect(0, 0, wnd.GetWndWidth(), wnd.GetWndHeight());
-
         if (map != null)
         {
             map.DrawLayer(g,0);
@@ -121,15 +177,21 @@ public class Game implements Runnable {
             gate.Draw(g);
         }
 
-        if (player != null)
-        {
-            player.Draw(g);
+        // Managerul desenează inamicii și player-ul între straturile hărții
+        if (entityManager != null) {
+            entityManager.Draw(g);
         }
 
-        map.DrawLayer(g,2);
+        if (map != null) {
+            map.DrawLayer(g, 2); // Stratul de deasupra
+        }
 
         bs.show();
         g.dispose();
+    }
+
+    public EntityManager getEntityManager() {
+        return entityManager;
     }
 
     public KeyManager GetKeyManager() {

@@ -7,9 +7,6 @@ public class KeyManager implements KeyListener {
     private boolean[] keys; // Tablou pentru toate tastele posibile
     public boolean up, down, left, right, run, attack; // Tastele noastre de interes
 
-    /// ONLY FOR TEST
-    public boolean hurt;
-
     public KeyManager() {
         keys = new boolean[256];
     }
@@ -23,9 +20,6 @@ public class KeyManager implements KeyListener {
         run = keys[KeyEvent.VK_SHIFT];
 
         attack = keys[KeyEvent.VK_SPACE];
-
-        /// ONLY FOR TEST
-        hurt = keys[KeyEvent.VK_H];
     }
 
     @Override

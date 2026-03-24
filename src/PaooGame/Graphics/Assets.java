@@ -10,7 +10,9 @@ import java.nio.Buffer;
  */
 public class Assets
 {
-    /// Referinte catre elementele grafice (dale) utilizate in joc.
+    /// Referinte catre elementele grafice utilizate in joc.
+
+    //Jucătorul
     public static BufferedImage[][] playerWalk;
     public static BufferedImage[][] playerIdle;
     public static BufferedImage[][] playerRun;
@@ -20,8 +22,26 @@ public class Assets
     public static BufferedImage[][] playerHurt;
     public static BufferedImage[][] playerDie;
 
+    //Inamicii
+    public static BufferedImage[][] orc1Walk;
+    public static BufferedImage[][] orc1Idle;
+    public static BufferedImage[][] orc1Run;
+    public static BufferedImage[][] orc1Attack;
+    public static BufferedImage[][] orc1WalkAndAttack;
+    public static BufferedImage[][] orc1RunAndAttack;
+    public static BufferedImage[][] orc1Hurt;
+    public static BufferedImage[][] orc1Die;
 
-    //pereti
+    public static BufferedImage[][] orc2Walk;
+    public static BufferedImage[][] orc2Idle;
+    public static BufferedImage[][] orc2Run;
+    public static BufferedImage[][] orc2Attack;
+    public static BufferedImage[][] orc2WalkAndAttack;
+    public static BufferedImage[][] orc2RunAndAttack;
+    public static BufferedImage[][] orc2Hurt;
+    public static BufferedImage[][] orc2Die;
+
+    //pereți
     public static BufferedImage black_wall;
     //perete din fata
     public static BufferedImage wallBotLeft;
@@ -40,7 +60,7 @@ public class Assets
     public static BufferedImage wallBackLeft;
     public static BufferedImage wallBackMid;
     public static BufferedImage wallBackRight;
-    //colturi pereti exteriori
+    //colturi pereți exteriori
     public static BufferedImage wallCornerNW;
     public static BufferedImage wallCornerNE;
     public static BufferedImage wallCornerSW;
@@ -63,14 +83,10 @@ public class Assets
             frames[i] = sheet.crop(i, row);
         }
         return frames;
-
-
     }
 
     public static void Init()
     {
-
-
         SpriteSheet walls_floor = new SpriteSheet(ImageLoader.LoadImage("/textures/DungeonTexture/walls_floor.png"), 16 ,16 );
 
         SpriteSheet walkSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Walk_with_shadow.png"),64,64);
@@ -82,12 +98,30 @@ public class Assets
         SpriteSheet hurtSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Hurt_with_shadow.png"),64,64);
         SpriteSheet dieSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Death_with_shadow.png"),64,64);
 
-        // Fiecare animație are 6 cadre
+        SpriteSheet walkOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_walk_with_shadow.png"),64,64);
+        SpriteSheet idleOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_idle_with_shadow.png"),64,64);
+        SpriteSheet runOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_run_with_shadow.png"),64,64);
+        SpriteSheet attackOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_attack_with_shadow.png"),64,64);
+        SpriteSheet walkAndAttackOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_walk_attack_front _with_shadow.png"),64,64);
+        SpriteSheet runAndAttackOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_run_attack_front_with_shadow.png"),64,64);
+        SpriteSheet hurtOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_hurt_with_shadow.png"),64,64);
+        SpriteSheet dieOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_death_with_shadow.png"),64,64);
+
+        SpriteSheet walkOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_walk_with_shadow.png"),64,64);
+        SpriteSheet idleOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_idle_with_shadow.png"),64,64);
+        SpriteSheet runOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_run_with_shadow.png"),64,64);
+        SpriteSheet attackOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_attack_with_shadow.png"),64,64);
+        SpriteSheet walkAndAttackOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_walk_attack_with_shadow.png"),64,64);
+        SpriteSheet runAndAttackOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_run_attack_with_shadow.png"),64,64);
+        SpriteSheet hurtOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_hurt_with_shadow.png"),64,64);
+        SpriteSheet dieOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_death_with_shadow.png"),64,64);
+
+        /// PLAYER
         playerWalk = new BufferedImage[4][];
-        playerWalk[0] = getAnimationRow(walkSheet, 0, 6);  // Jos - 6 cadre
-        playerWalk[1] = getAnimationRow(walkSheet, 1, 6);  // Stânga - 6 cadre
-        playerWalk[2] = getAnimationRow(walkSheet, 2, 6); // Dreapta - 6 cadre
-        playerWalk[3] = getAnimationRow(walkSheet, 3, 6); // Sus - 6 cadre
+        playerWalk[0] = getAnimationRow(walkSheet, 0, 6);   // Jos - 6 cadre
+        playerWalk[1] = getAnimationRow(walkSheet, 1, 6);   // Stânga - 6 cadre
+        playerWalk[2] = getAnimationRow(walkSheet, 2, 6);   // Dreapta - 6 cadre
+        playerWalk[3] = getAnimationRow(walkSheet, 3, 6);   // Sus - 6 cadre
 
         playerRun = new BufferedImage[4][];
         playerRun[0] = getAnimationRow(runSheet, 0, 8);
@@ -131,12 +165,112 @@ public class Assets
         playerDie[2] = getAnimationRow(dieSheet, 2, 7);
         playerDie[3] = getAnimationRow(dieSheet, 3, 7);
 
+        /// ORCS
+        
+        /// ORC 1
+        orc1Walk = new BufferedImage[4][];
+        orc1Walk[0] = getAnimationRow(walkOrc1Sheet, 0, 6); // Jos
+        orc1Walk[1] = getAnimationRow(walkOrc1Sheet, 1, 6); // Sus
+        orc1Walk[2] = getAnimationRow(walkOrc1Sheet, 2, 6); // Stânga
+        orc1Walk[3] = getAnimationRow(walkOrc1Sheet, 3, 6); //Dreapta
 
+        orc1Run = new BufferedImage[4][];
+        orc1Run[0] = getAnimationRow(runOrc1Sheet, 0, 8);
+        orc1Run[1] = getAnimationRow(runOrc1Sheet, 1, 8);
+        orc1Run[2] = getAnimationRow(runOrc1Sheet, 2, 8);
+        orc1Run[3] = getAnimationRow(runOrc1Sheet, 3, 8);
+
+        orc1Idle = new BufferedImage[4][];
+        orc1Idle[0] = getAnimationRow(idleOrc1Sheet, 0, 4);
+        orc1Idle[1] = getAnimationRow(idleOrc1Sheet, 1, 4);
+        orc1Idle[2] = getAnimationRow(idleOrc1Sheet, 2, 4);
+        orc1Idle[3] = getAnimationRow(idleOrc1Sheet, 3, 4);
+
+        orc1Attack = new BufferedImage[4][];
+        orc1Attack[0] = getAnimationRow(attackOrc1Sheet, 0, 8);
+        orc1Attack[1] = getAnimationRow(attackOrc1Sheet, 1, 8);
+        orc1Attack[2] = getAnimationRow(attackOrc1Sheet, 2, 8);
+        orc1Attack[3] = getAnimationRow(attackOrc1Sheet, 3, 8);
+
+        orc1WalkAndAttack = new BufferedImage[4][];
+        orc1WalkAndAttack[0] = getAnimationRow(walkAndAttackOrc1Sheet, 0, 6);
+        orc1WalkAndAttack[1] = getAnimationRow(walkAndAttackOrc1Sheet, 1, 6);
+        orc1WalkAndAttack[2] = getAnimationRow(walkAndAttackOrc1Sheet, 2, 6);
+        orc1WalkAndAttack[3] = getAnimationRow(walkAndAttackOrc1Sheet, 3, 6);
+
+        orc1RunAndAttack = new BufferedImage[4][];
+        orc1RunAndAttack[0] = getAnimationRow(runAndAttackOrc1Sheet, 0, 8);
+        orc1RunAndAttack[1] = getAnimationRow(runAndAttackOrc1Sheet, 1, 8);
+        orc1RunAndAttack[2] = getAnimationRow(runAndAttackOrc1Sheet, 2, 8);
+        orc1RunAndAttack[3] = getAnimationRow(runAndAttackOrc1Sheet, 3, 8);
+
+        orc1Hurt = new BufferedImage[4][];
+        orc1Hurt[0] = getAnimationRow(hurtOrc1Sheet, 0, 6);
+        orc1Hurt[1] = getAnimationRow(hurtOrc1Sheet, 1, 6);
+        orc1Hurt[2] = getAnimationRow(hurtOrc1Sheet, 2, 6);
+        orc1Hurt[3] = getAnimationRow(hurtOrc1Sheet, 3, 6);
+
+        orc1Die = new BufferedImage[4][];
+        orc1Die[0] = getAnimationRow(dieOrc1Sheet, 0, 8);
+        orc1Die[1] = getAnimationRow(dieOrc1Sheet, 1, 8);
+        orc1Die[2] = getAnimationRow(dieOrc1Sheet, 2, 8);
+        orc1Die[3] = getAnimationRow(dieOrc1Sheet, 3, 8);
+        
+        /// ORC 2
+        orc2Walk = new BufferedImage[4][];
+        orc2Walk[0] = getAnimationRow(walkOrc2Sheet, 0, 6); // Jos
+        orc2Walk[1] = getAnimationRow(walkOrc2Sheet, 1, 6); // Sus
+        orc2Walk[2] = getAnimationRow(walkOrc2Sheet, 2, 6); // Stânga
+        orc2Walk[3] = getAnimationRow(walkOrc2Sheet, 3, 6); //Dreapta
+
+        orc2Run = new BufferedImage[4][];
+        orc2Run[0] = getAnimationRow(runOrc2Sheet, 0, 8);
+        orc2Run[1] = getAnimationRow(runOrc2Sheet, 1, 8);
+        orc2Run[2] = getAnimationRow(runOrc2Sheet, 2, 8);
+        orc2Run[3] = getAnimationRow(runOrc2Sheet, 3, 8);
+
+        orc2Idle = new BufferedImage[4][];
+        orc2Idle[0] = getAnimationRow(idleOrc2Sheet, 0, 4);
+        orc2Idle[1] = getAnimationRow(idleOrc2Sheet, 1, 4);
+        orc2Idle[2] = getAnimationRow(idleOrc2Sheet, 2, 4);
+        orc2Idle[3] = getAnimationRow(idleOrc2Sheet, 3, 4);
+
+        orc2Attack = new BufferedImage[4][];
+        orc2Attack[0] = getAnimationRow(attackOrc2Sheet, 0, 8);
+        orc2Attack[1] = getAnimationRow(attackOrc2Sheet, 1, 8);
+        orc2Attack[2] = getAnimationRow(attackOrc2Sheet, 2, 8);
+        orc2Attack[3] = getAnimationRow(attackOrc2Sheet, 3, 8);
+
+        orc2WalkAndAttack = new BufferedImage[4][];
+        orc2WalkAndAttack[0] = getAnimationRow(walkAndAttackOrc2Sheet, 0, 6);
+        orc2WalkAndAttack[1] = getAnimationRow(walkAndAttackOrc2Sheet, 1, 6);
+        orc2WalkAndAttack[2] = getAnimationRow(walkAndAttackOrc2Sheet, 2, 6);
+        orc2WalkAndAttack[3] = getAnimationRow(walkAndAttackOrc2Sheet, 3, 6);
+
+        orc2RunAndAttack = new BufferedImage[4][];
+        orc2RunAndAttack[0] = getAnimationRow(runAndAttackOrc2Sheet, 0, 8);
+        orc2RunAndAttack[1] = getAnimationRow(runAndAttackOrc2Sheet, 1, 8);
+        orc2RunAndAttack[2] = getAnimationRow(runAndAttackOrc2Sheet, 2, 8);
+        orc2RunAndAttack[3] = getAnimationRow(runAndAttackOrc2Sheet, 3, 8);
+
+        orc2Hurt = new BufferedImage[4][];
+        orc2Hurt[0] = getAnimationRow(hurtOrc2Sheet, 0, 6);
+        orc2Hurt[1] = getAnimationRow(hurtOrc2Sheet, 1, 6);
+        orc2Hurt[2] = getAnimationRow(hurtOrc2Sheet, 2, 6);
+        orc2Hurt[3] = getAnimationRow(hurtOrc2Sheet, 3, 6);
+
+        orc2Die = new BufferedImage[4][];
+        orc2Die[0] = getAnimationRow(dieOrc2Sheet, 0, 8);
+        orc2Die[1] = getAnimationRow(dieOrc2Sheet, 1, 8);
+        orc2Die[2] = getAnimationRow(dieOrc2Sheet, 2, 8);
+        orc2Die[3] = getAnimationRow(dieOrc2Sheet, 3, 8);
+        
+        /// OBJECTS
         floor_s = walls_floor.crop(1,6);
         stairs = walls_floor.crop(10,8);
         stairsR = walls_floor.crop(12,8);
 
-        //pereti
+        //pereți
         black_wall = walls_floor.crop(1,1);
 
         wallBotLeft = walls_floor.crop(0,4);
@@ -164,10 +298,6 @@ public class Assets
         wallCornerSE = walls_floor.crop(5,3);
         wallNW = walls_floor.crop(3,1);
         wallNE = walls_floor.crop(5,1);
-
-
-
-
 
 
         closedGate = walls_floor.crop(7,21,2,2);
