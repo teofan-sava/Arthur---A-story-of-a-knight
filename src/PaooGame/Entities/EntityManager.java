@@ -40,8 +40,16 @@ public class EntityManager {
         for (Enemy e : enemies) {
             e.Draw(g);
         }
+
+        for (Enemy e : enemies) {
+            if (e.health < e.maxHealth && e.health > 0) {
+                e.drawHealthBar(g);
+            }
+        }
+
         // Desenăm jucătorul deasupra inamicilor (sau invers, depinde de logică)
         player.Draw(g);
+
     }
 
     // Getters pentru coliziuni

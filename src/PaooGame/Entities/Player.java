@@ -83,6 +83,14 @@ public class Player extends Creature {
         animations.put("DIE_UP", new Animation(100, Assets.playerDie[3]));
     }
 
+    public float getX() {
+        return x;
+    }
+
+    public float getY() {
+        return y;
+    }
+
     public void Update() {
 
         if (isDead) {
@@ -214,7 +222,7 @@ public class Player extends Creature {
         }
     }
 
-    private void drawHUD(Graphics g) {
+    public void drawHUD(Graphics g) {
         int hudX = 20; // Poziție fixă pe ecran
         int hudY = 20;
         int hudWidth = 150;
@@ -240,7 +248,7 @@ public class Player extends Creature {
 
         super.Draw(g); // Apelăm desenarea de bază din Creature
 
-        drawHUD(g);    // Desenează bara fixă
+       // drawHUD(g);    // Desenează bara fixă
 
         //g.setColor(Color.RED);
         //g.drawRect((int)x + (int)((64.0f - 6)/2), (int)y + 40, 6, 10);

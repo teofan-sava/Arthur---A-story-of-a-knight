@@ -1,28 +1,28 @@
 package PaooGame;
 
+
 import PaooGame.Entities.*;
 import PaooGame.KeyManager;
 import PaooGame.GameWindow.GameWindow;
-import PaooGame.Graphics.Animation;
 import PaooGame.Graphics.Assets;
 import PaooGame.Graphics.Map;
-import PaooGame.Tiles.Tile;
 
 import java.awt.*;
 import java.awt.image.BufferStrategy;
 
 public class Game implements Runnable {
-    private GameWindow      wnd;
-    private boolean         runState;
-    private Thread          gameThread;
-    private BufferStrategy  bs;
-    private Player          player;
+    private GameWindow wnd;
+    private boolean runState;
+    private Thread gameThread;
+    private BufferStrategy bs;
+    private Player player;
     private EntityManager entityManager;
 
-    private KeyManager      keyManager;
-    private Graphics        g;
-    private Map             map;
-    private Gate            gate;
+    private KeyManager keyManager;
+    private Graphics g;
+    private Map map;
+    private Gate gate;
+    private Camera camera;
 
     public Game(String title, int width, int height) {
         // Obiectul GameWindow este creat initial, dar fereastra e construita in InitGame()
@@ -52,12 +52,12 @@ public class Game implements Runnable {
         int orciSpawnati = 0; // Contorizăm câți orci am pus cu succes pe hartă
         while (orciSpawnati < numarInamici) {
             // Generăm coordonate aleatorii
-            float randomX = (float)(Math.random() * 1000 + 200);
-            float randomY = (float)(Math.random() * 800 + 200);
+            float randomX = (float) (Math.random() * 1000 + 200);
+            float randomY = (float) (Math.random() * 800 + 200);
 
 
-            float randomX2 = (float)(Math.random() * 1000 + 200);
-            float randomY2 = (float)(Math.random() * 800 + 200);
+            float randomX2 = (float) (Math.random() * 1000 + 200);
+            float randomY2 = (float) (Math.random() * 800 + 200);
 
             // Creăm orcul temporar
             Orc1 testOrc = new Orc1(this, randomX, randomY);
@@ -75,7 +75,8 @@ public class Game implements Runnable {
             }
         }
 
-        gate = new Gate(300,300);
+        gate = new Gate(300, 300);
+        camera = new Camera(1920, 1080);
     }
 
     private boolean isLocationOccupied(Rectangle newBounds) {
@@ -93,8 +94,7 @@ public class Game implements Runnable {
         return false;
     }
 
-    public Map getMap()
-    {
+    public Map getMap() {
         return map;
     }
 
@@ -156,38 +156,57 @@ public class Game implements Runnable {
         if (entityManager != null) {
             entityManager.Update();
         }
+
+        if (map != null && player != null) {
+            camera.centerOnPlayer(player, map.getWidthInPixels(), map.getHeightInPixels());
+        }
     }
 
     private void Draw() {
-
         bs = wnd.GetCanvas().getBufferStrategy();
         if (bs == null) {
             wnd.GetCanvas().createBufferStrategy(3);
             return;
         }
         g = bs.getDrawGraphics();
+        Graphics2D g2d = (Graphics2D) g;
 
-        if (map != null)
-        {
-            map.DrawLayer(g,0);
-            map.DrawLayer(g,1);
-        }
-        if(gate!=null)
-        {
-            gate.Draw(g);
-        }
+        g.setColor(Color.BLACK);
+        g.fillRect(0, 0, wnd.GetWndWidth(), wnd.GetWndHeight());
 
-        // Managerul desenează inamicii și player-ul între straturile hărții
-        if (entityManager != null) {
-            entityManager.Draw(g);
-        }
+
+        java.awt.geom.AffineTransform oldTransform = g2d.getTransform();
+
+
+        g2d.scale(camera.getZoom(), camera.getZoom());
+        g2d.translate(-camera.getXOffset(), -camera.getYOffset());
+
 
         if (map != null) {
-            map.DrawLayer(g, 2); // Stratul de deasupra
-        }
+            map.DrawLayer(g, 0, null);
+            map.DrawLayer(g, 1, null);
 
-        bs.show();
-        g.dispose();
+            if (gate != null) {
+                gate.Draw(g);
+            }
+
+            if (entityManager != null) {
+                entityManager.Draw(g);
+
+            }
+            if (map != null) {
+                map.DrawLayer(g, 2, player);
+            }
+
+            g2d.setTransform(oldTransform);
+
+            if (player!=null)
+                player.drawHUD(g);
+
+            bs.show();
+            g.dispose();
+
+        }
     }
 
     public EntityManager getEntityManager() {
