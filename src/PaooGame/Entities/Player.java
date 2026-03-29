@@ -8,8 +8,8 @@ import java.awt.*;
 
 public class Player extends Creature {
 
-    private final int walkSpeed = 3;        // Viteze de mers
-    private final int runSpeed = 6;         // și alergat
+    private final int walkSpeed = 2;        // Viteze de mers
+    private final int runSpeed = 4;         // și alergat
 
     private long lastAttackTimer, attackCooldown = 500; // 500 ms între lovituri
     private long attackTimer = attackCooldown;
@@ -250,7 +250,7 @@ public class Player extends Creature {
 
        // drawHUD(g);    // Desenează bara fixă
 
-        //g.setColor(Color.RED);
-        //g.drawRect((int)x + (int)((64.0f - 6)/2), (int)y + 40, 6, 10);
+        g.setColor(Color.RED);
+        g.drawRect((int)x + (int)((64.0f - 6)/2), (int)y + 40, 6, 10);
     }
 }

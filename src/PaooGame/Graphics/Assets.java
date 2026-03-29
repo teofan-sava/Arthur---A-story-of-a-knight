@@ -75,6 +75,9 @@ public class Assets
     public static BufferedImage stairs;
     public static BufferedImage stairsR;
 
+    public static BufferedImage btnStart;
+    public static BufferedImage btnExit;
+
 
     // Metodă ajutătoare pentru a extrage un șir de cadre de pe un anumit rând
     private static BufferedImage[] getAnimationRow(SpriteSheet sheet, int row, int count) {
@@ -302,5 +305,11 @@ public class Assets
 
         closedGate = walls_floor.crop(7,21,2,2);
         openedGate = walls_floor.crop(3,21,2,2);
+
+        btnStart = ImageLoader.LoadImage("/textures/Buttons/PlayButton.png");
+        btnExit = ImageLoader.LoadImage("/textures/Buttons/ExitButton.png");
+
+
+
     }
 }

@@ -8,7 +8,7 @@ public class Camera {
     public Camera(int screenWidth, int screenHeight) {
         this.xOffset = 0;
         this.yOffset = 0;
-        this.zoom = 3.0f;
+        this.zoom = 2.0f;
         this.screenWidth = screenWidth;
         this.screenHeight = screenHeight;
     }

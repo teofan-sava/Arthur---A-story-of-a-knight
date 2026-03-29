@@ -2,7 +2,6 @@ package PaooGame;
 
 
 import PaooGame.Entities.*;
-import PaooGame.KeyManager;
 import PaooGame.GameWindow.GameWindow;
 import PaooGame.Graphics.Assets;
 import PaooGame.Graphics.Map;
@@ -20,9 +19,20 @@ public class Game implements Runnable {
 
     private KeyManager keyManager;
     private Graphics g;
-    private Map map;
+
+    private Map[] maps;
+    private Map currentMap;
     private Gate gate;
     private Camera camera;
+
+    public enum GameState{
+        MENU,
+        PLAYING
+    }
+    private GameState currentState = GameState.MENU;
+    private MenuButton btnStart;
+    private MenuButton btnExit;
+    private LevelManager levelManager;
 
     public Game(String title, int width, int height) {
         // Obiectul GameWindow este creat initial, dar fereastra e construita in InitGame()
@@ -41,45 +51,23 @@ public class Game implements Runnable {
 
         // Incarcam resursele grafice
         Assets.Init();
+        maps = new Map[2];
+        maps[0] = new Map("/Maps/mainMenu.json");
+        maps[1] = new Map("/Maps/level1_test.json");
 
-        // Initializam harta si jucatorul
-        map = new Map("/acesta_este_un_test_Ba.json");
-        player = new Player(this, 200, 200);
+        levelManager = new LevelManager(this);
+        currentMap = maps[0];
+        player = new Player(this, 445, 285);
         entityManager = new EntityManager(player);
 
-        /// INAMICI DE TEST
-        int numarInamici = 10;
-        int orciSpawnati = 0; // Contorizăm câți orci am pus cu succes pe hartă
-        while (orciSpawnati < numarInamici) {
-            // Generăm coordonate aleatorii
-            float randomX = (float) (Math.random() * 1000 + 200);
-            float randomY = (float) (Math.random() * 800 + 200);
 
-
-            float randomX2 = (float) (Math.random() * 1000 + 200);
-            float randomY2 = (float) (Math.random() * 800 + 200);
-
-            // Creăm orcul temporar
-            Orc1 testOrc = new Orc1(this, randomX, randomY);
-            Orc2 testOrc2 = new Orc2(this, randomX2, randomY2);
-
-            // Verificăm dacă locația este validă (dacă picioarele lui nu sunt în perete)
-            if (testOrc.canMove(randomX, randomY) && !isLocationOccupied(testOrc.getCollisionBounds(0, 0))) {
-                entityManager.addEnemy(testOrc);
-                orciSpawnati++; // Am adăugat unul cu succes, trecem la următorul
-            }
-
-            if (testOrc2.canMove(randomX2, randomY2) && !isLocationOccupied(testOrc2.getCollisionBounds(0, 0))) {
-                entityManager.addEnemy(testOrc2);
-                orciSpawnati++; // Am adăugat unul cu succes, trecem la următorul
-            }
-        }
-
+        btnStart = new MenuButton(this, player, 300, 300, 150, 50, "START");
+        btnExit = new MenuButton(this, player, 500, 300, 150, 50, "EXIT");
         gate = new Gate(300, 300);
         camera = new Camera(1920, 1080);
     }
 
-    private boolean isLocationOccupied(Rectangle newBounds) {
+    public boolean isLocationOccupied(Rectangle newBounds) {
         // Verificăm dacă se suprapune cu jucătorul
         if (newBounds.intersects(player.getCollisionBounds(0, 0))) {
             return true;
@@ -94,9 +82,6 @@ public class Game implements Runnable {
         return false;
     }
 
-    public Map getMap() {
-        return map;
-    }
 
     @Override
     public void run() {
@@ -108,7 +93,8 @@ public class Game implements Runnable {
         long now;
         long lastTime = System.nanoTime();
 
-        while (runState) { // Verificăm starea de rulare
+        while (runState) {
+
             now = System.nanoTime();
             delta += (now - lastTime) / timePerTick;
             lastTime = now;
@@ -153,14 +139,34 @@ public class Game implements Runnable {
 
     private void Update() {
         keyManager.Update();
-        if (entityManager != null) {
-            entityManager.Update();
+
+        if (levelManager != null) {
+            levelManager.Update();
+        }
+        if (currentState == GameState.MENU) {
+            if (player != null) player.Update();
+            if (btnStart != null) btnStart.Update();
+            if (btnExit != null) btnExit.Update();
+
+        } else if (currentState == GameState.PLAYING) {
+
+            if (entityManager != null) entityManager.Update();
         }
 
-        if (map != null && player != null) {
-            camera.centerOnPlayer(player, map.getWidthInPixels(), map.getHeightInPixels());
+
+        if (currentMap != null && player != null) {
+            camera.centerOnPlayer(player, currentMap.getWidthInPixels(), currentMap.getHeightInPixels());
         }
     }
+    public void setCurrentState(GameState state) { this.currentState = state; }
+    public void setCurrentMap(Map map) { this.currentMap = map; }
+    public Map getMap() {
+        return currentMap;
+    }
+    public Player getPlayer() { return player;}
+    public void setGate(Gate gate) { this.gate = gate; }
+    public LevelManager getLevelManager() {return levelManager; }
+    public Map[] getMaps() {return maps;}
 
     private void Draw() {
         bs = wnd.GetCanvas().getBufferStrategy();
@@ -181,33 +187,37 @@ public class Game implements Runnable {
         g2d.scale(camera.getZoom(), camera.getZoom());
         g2d.translate(-camera.getXOffset(), -camera.getYOffset());
 
+        if(currentMap!=null) {
+            currentMap.DrawLayer(g, 0, null);
+            currentMap.DrawLayer(g, 1, null);
+        }
 
-        if (map != null) {
-            map.DrawLayer(g, 0, null);
-            map.DrawLayer(g, 1, null);
-
-            if (gate != null) {
-                gate.Draw(g);
+        if (currentState == GameState.MENU) {
+            if (btnStart != null) btnStart.Draw(g);
+            if (btnExit != null) btnExit.Draw(g);
+            if (player != null) player.Draw(g); // Desenăm jucătorul peste podea
+        }
+        else if (currentState == GameState.PLAYING) {
+            if (gate != null) gate.Draw(g);
+            if (entityManager != null) entityManager.Draw(g);
+            if (currentMap != null && currentMap.getLayerCount() == 3) {
+                currentMap.DrawLayer(g, 2, player);
             }
-
-            if (entityManager != null) {
-                entityManager.Draw(g);
-
-            }
-            if (map != null) {
-                map.DrawLayer(g, 2, player);
-            }
+        }
 
             g2d.setTransform(oldTransform);
 
-            if (player!=null)
+            if (player != null)
                 player.drawHUD(g);
+
+        if (levelManager != null) {
+            levelManager.Draw(g2d, wnd.GetWndWidth(), wnd.GetWndHeight());
+        }
 
             bs.show();
             g.dispose();
 
         }
-    }
 
     public EntityManager getEntityManager() {
         return entityManager;
