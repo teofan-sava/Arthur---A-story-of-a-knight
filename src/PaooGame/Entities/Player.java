@@ -3,92 +3,54 @@ package PaooGame.Entities;
 import PaooGame.Game;
 import PaooGame.Graphics.Animation;
 import PaooGame.Graphics.Assets;
-import PaooGame.Tiles.Tile;
 import java.awt.*;
 
 public class Player extends Creature {
 
     private final int walkSpeed = 2;        // Viteze de mers
     private final int runSpeed = 4;         // și alergat
-
-    private long lastAttackTimer, attackCooldown = 500; // 500 ms între lovituri
-    private long attackTimer = attackCooldown;
-
     private final int REACH_LR = 25;  // Sabia ajunge mai departe în lateral
     private final int REACH_UD = 15;  // Sabia ajunge mai puțin în sus/jos
     private final int SWING_SIZE = 25; // Lățimea arcului sabiei
+
+    private long lastAttackTimer = 0;
+    private final long attackCooldown = 500;
+
+    private long lastHurtTimer = 0;
+    private final long invincibilityCooldown = 1000; // 1 secundă invincibilitate după ce ia damage
 
     private boolean hasDealtDamage = false; // Flag pentru a preveni multi-hit
 
     public Player(Game game, float x, float y) {
 
-        // Apelăm constructorul clasei părinte (Creature)
         super(game, x, y, 64, 64, 10, 2);
 
-        this.boundsX = 16;
-        this.boundsY = 8;
-        this.boundsWidth = 32;
-        this.boundsHeight = 48;
-
+        this.boundsX = 20;
+        this.boundsY = 20;
+        this.boundsWidth = 20;
+        this.boundsHeight = 26;
         this.speed = walkSpeed;
+
         initAnimations();
         currentKey = "IDLE_DOWN"; // Cheia de start
     }
 
     private void initAnimations() {
-        // WALK
-        animations.put("WALK_DOWN", new Animation(100, Assets.playerWalk[0]));
-        animations.put("WALK_LEFT", new Animation(100, Assets.playerWalk[1]));
-        animations.put("WALK_RIGHT", new Animation(100, Assets.playerWalk[2]));
-        animations.put("WALK_UP", new Animation(100, Assets.playerWalk[3]));
+        // Ordinea din Assets este: 0=DOWN, 1=LEFT, 2=RIGHT, 3=UP
+        String[] dirs = {"DOWN", "LEFT", "RIGHT", "UP"};
 
-        // RUN
-        animations.put("RUN_DOWN", new Animation(70, Assets.playerRun[0]));
-        animations.put("RUN_LEFT", new Animation(70, Assets.playerRun[1]));
-        animations.put("RUN_RIGHT", new Animation(70, Assets.playerRun[2]));
-        animations.put("RUN_UP", new Animation(70, Assets.playerRun[3]));
+        for (int i = 0; i < 4; i++) {
+            animations.put("WALK_" + dirs[i], new Animation(100, Assets.playerWalk[i]));
+            animations.put("RUN_" + dirs[i], new Animation(70, Assets.playerRun[i]));
+            animations.put("IDLE_" + dirs[i], new Animation(200, Assets.playerIdle[i]));
 
-        // IDLE
-        animations.put("IDLE_DOWN", new Animation(200, Assets.playerIdle[0]));
-        animations.put("IDLE_LEFT", new Animation(200, Assets.playerIdle[1]));
-        animations.put("IDLE_RIGHT", new Animation(200, Assets.playerIdle[2]));
-        animations.put("IDLE_UP", new Animation(200, Assets.playerIdle[3]));
+            animations.put("IDLE_ATTACK_" + dirs[i], new Animation(80, Assets.playerAttack[i]));
+            animations.put("WALK_ATTACK_" + dirs[i], new Animation(80, Assets.playerWalkAndAttack[i]));
+            animations.put("RUN_ATTACK_" + dirs[i], new Animation(80, Assets.playerRunAndAttack[i]));
 
-        // ATACK (Idle, Walk, Run)
-        animations.put("IDLE_ATTACK_DOWN", new Animation(80, Assets.playerAttack[0]));
-        animations.put("IDLE_ATTACK_LEFT", new Animation(80, Assets.playerAttack[1]));
-        animations.put("IDLE_ATTACK_RIGHT", new Animation(80, Assets.playerAttack[2]));
-        animations.put("IDLE_ATTACK_UP", new Animation(80, Assets.playerAttack[3]));
-
-        animations.put("WALK_ATTACK_DOWN", new Animation(80, Assets.playerWalkAndAttack[0]));
-        animations.put("WALK_ATTACK_LEFT", new Animation(80, Assets.playerWalkAndAttack[1]));
-        animations.put("WALK_ATTACK_RIGHT", new Animation(80, Assets.playerWalkAndAttack[2]));
-        animations.put("WALK_ATTACK_UP", new Animation(80, Assets.playerWalkAndAttack[3]));
-
-        animations.put("RUN_ATTACK_DOWN", new Animation(80, Assets.playerRunAndAttack[0]));
-        animations.put("RUN_ATTACK_LEFT", new Animation(80, Assets.playerRunAndAttack[1]));
-        animations.put("RUN_ATTACK_RIGHT", new Animation(80, Assets.playerRunAndAttack[2]));
-        animations.put("RUN_ATTACK_UP", new Animation(80, Assets.playerRunAndAttack[3]));
-
-        // HURT
-        animations.put("HURT_DOWN", new Animation(100, Assets.playerHurt[0]));
-        animations.put("HURT_LEFT", new Animation(100, Assets.playerHurt[1]));
-        animations.put("HURT_RIGHT", new Animation(100, Assets.playerHurt[2]));
-        animations.put("HURT_UP", new Animation(100, Assets.playerHurt[3]));
-
-        // DIE
-        animations.put("DIE_DOWN", new Animation(100, Assets.playerDie[0]));
-        animations.put("DIE_LEFT", new Animation(100, Assets.playerDie[1]));
-        animations.put("DIE_RIGHT", new Animation(100, Assets.playerDie[2]));
-        animations.put("DIE_UP", new Animation(100, Assets.playerDie[3]));
-    }
-
-    public float getX() {
-        return x;
-    }
-
-    public float getY() {
-        return y;
+            animations.put("HURT_" + dirs[i], new Animation(100, Assets.playerHurt[i]));
+            animations.put("DIE_" + dirs[i], new Animation(100, Assets.playerDie[i]));
+        }
     }
 
     public void Update() {
@@ -98,47 +60,39 @@ public class Player extends Creature {
             if (!animations.get(currentKey).IsFinished()) {
                 animations.get(currentKey).Update();
             }
-            return; // Oprim orice altă logică (nu se mai poate mișca/ataca)
+            return;
         }
 
-        // Calculăm starea de bază (Mers sau Fugă)
-        boolean moved = handleMovement(); // Modifică x, y și returnează dacă s-a mișcat
+        checkEnemyContact(); // Verificăm dacă ar călca pe vreun inamic
+
+        boolean moved = handleMovement();
         String baseState = game.GetKeyManager().run ? "RUN" : "WALK";
+
         if (!moved) {
             baseState = "IDLE";
         }
 
-        // Verificăm dacă se apasă atac (SPACE)
-        if (game.GetKeyManager().attack && !isAttacking && !isHurt) {
-            if (System.currentTimeMillis() - lastAttackTimer >= attackCooldown) {
-                isAttacking = true;
-                hasDealtDamage = false;
-                lastAttackTimer = System.currentTimeMillis(); // Resetăm timpul aici
-                animations.get(baseState + "_ATTACK_" + lastDirection).Reset();
-            }
-        }
+        handleAttacking(baseState);
+        updateAnimationState(baseState);
 
-        // Stabilim ce animație afișăm (currentKey)
-        if (isHurt) {
-            currentKey = "HURT_" + lastDirection;
-            if (animations.get(currentKey).IsFinished()) {
-                isHurt = false;
-            }
-        } else if (isAttacking) {
-            currentKey = baseState + "_ATTACK_" + lastDirection;
-            if (animations.get(currentKey).IsFinished()) {
-                isAttacking = false;
-            }
-        } else {
-            currentKey = baseState + "_" + lastDirection;
-        }
-
-        if (isAttacking) {
-            checkAttacks();
-        }
-
-        // Update la animația aleasă
         animations.get(currentKey).Update();
+    }
+
+    private void checkEnemyContact() {
+        // Dacă jucătorul este în perioada de invulnerabilitate, ignorăm coliziunea
+        if (System.currentTimeMillis() - lastHurtTimer < invincibilityCooldown) {
+            return;
+        }
+
+        Rectangle playerHitbox = getCollisionBounds(0, 0);
+
+        for (Enemy e : game.getEntityManager().getEnemies()) {
+            if (!e.isDead() && playerHitbox.intersects(e.getCollisionBounds(0, 0))) {
+                TakeDamage(1); // Jucătorul ia 1 damage
+                lastHurtTimer = System.currentTimeMillis(); // Resetăm timer-ul
+                break; // Ieșim din loop pentru a lua damage doar de la un singur orc pe frame
+            }
+        }
     }
 
     private boolean handleMovement() {
@@ -152,32 +106,30 @@ public class Player extends Creature {
         float nextX = x;
         float nextY = y;
 
-        if (game.GetKeyManager().up) {
-            nextY -= speed;
-            lastDirection = "UP";
-        } else if (game.GetKeyManager().down) {
-            nextY += speed;
-            lastDirection = "DOWN";
-        }
+        if (game.GetKeyManager().up)    { nextY -= speed; lastDirection = "UP"; }
+        if (game.GetKeyManager().down)  { nextY += speed; lastDirection = "DOWN"; }
+        if (game.GetKeyManager().left)  { nextX -= speed; lastDirection = "LEFT"; }
+        if (game.GetKeyManager().right) { nextX += speed; lastDirection = "RIGHT"; }
 
-        if (game.GetKeyManager().left) {
-            nextX -= speed;
-            lastDirection = "LEFT";
-        } else if (game.GetKeyManager().right) {
-            nextX += speed;
-            lastDirection = "RIGHT";
-        }
-
-        if (canMove(nextX, y)) {
-            x = nextX;
-
-        }
-        if (canMove(x, nextY)) {
-            y = nextY;
-
-        }
+        if (canMove(nextX, y)) x = nextX;
+        if (canMove(x, nextY)) y = nextY;
 
         return (x != oldX || y != oldY);
+    }
+
+    private void handleAttacking(String baseState) {
+        if (game.GetKeyManager().attack && !isAttacking && !isHurt) {
+            if (System.currentTimeMillis() - lastAttackTimer >= attackCooldown) {
+                isAttacking = true;
+                hasDealtDamage = false;
+                lastAttackTimer = System.currentTimeMillis();
+                animations.get(baseState + "_ATTACK_" + lastDirection).Reset();
+            }
+        }
+
+        if (isAttacking) {
+            checkAttacks();
+        }
     }
 
     private void checkAttacks() {
@@ -199,17 +151,11 @@ public class Player extends Creature {
         int overlap = 15;
 
         // Aplicăm razele asimetrice (LR vs UD) calculate anterior
-        if (lastDirection.equals("UP")) {
-            attackRect.setBounds(body.x + body.width / 2 - SWING_SIZE / 2, body.y - REACH_UD + overlap, SWING_SIZE, REACH_UD);
-        }
-        else if (lastDirection.equals("DOWN")) {
-            attackRect.setBounds(body.x + body.width / 2 - SWING_SIZE / 2, body.y + body.height - overlap, SWING_SIZE, REACH_UD);
-        }
-        else if (lastDirection.equals("LEFT")) {
-            attackRect.setBounds(body.x - REACH_LR + overlap, body.y + body.height / 2 - SWING_SIZE / 2, REACH_LR, SWING_SIZE);
-        }
-        else if (lastDirection.equals("RIGHT")) {
-            attackRect.setBounds(body.x + body.width - overlap, body.y + body.height / 2 - SWING_SIZE / 2, REACH_LR, SWING_SIZE);
+        switch (lastDirection) {
+            case "UP":    attackRect.setBounds(body.x + body.width / 2 - SWING_SIZE / 2, body.y - REACH_UD + overlap, SWING_SIZE, REACH_UD); break;
+            case "DOWN":  attackRect.setBounds(body.x + body.width / 2 - SWING_SIZE / 2, body.y + body.height - overlap, SWING_SIZE, REACH_UD); break;
+            case "LEFT":  attackRect.setBounds(body.x - REACH_LR + overlap, body.y + body.height / 2 - SWING_SIZE / 2, REACH_LR, SWING_SIZE); break;
+            case "RIGHT": attackRect.setBounds(body.x + body.width - overlap, body.y + body.height / 2 - SWING_SIZE / 2, REACH_LR, SWING_SIZE); break;
         }
 
         // Verificăm coliziunea cu inamicii
@@ -222,12 +168,20 @@ public class Player extends Creature {
         }
     }
 
-    public void drawHUD(Graphics g) {
-        int hudX = 20; // Poziție fixă pe ecran
-        int hudY = 20;
-        int hudWidth = 150;
-        int hudHeight = 20;
+    private void updateAnimationState(String baseState) {
+        if (isHurt) {
+            currentKey = "HURT_" + lastDirection;
+            if (animations.get(currentKey).IsFinished()) isHurt = false;
+        } else if (isAttacking) {
+            currentKey = baseState + "_ATTACK_" + lastDirection;
+            if (animations.get(currentKey).IsFinished()) isAttacking = false;
+        } else {
+            currentKey = baseState + "_" + lastDirection;
+        }
+    }
 
+    public void drawHUD(Graphics g) {
+        int hudX = 20, hudY = 20, hudWidth = 150, hudHeight = 20;
         float healthRatio = (float) health / maxHealth;
 
         // Fundal roșu-închis
@@ -242,15 +196,5 @@ public class Player extends Creature {
         g.setColor(Color.WHITE);
         g.drawRect(hudX, hudY, hudWidth, hudHeight);
         g.drawString("LIFE: " + health + " / " + maxHealth, hudX + 5, hudY + 15);
-    }
-
-    public void Draw(Graphics g) {
-
-        super.Draw(g); // Apelăm desenarea de bază din Creature
-
-       // drawHUD(g);    // Desenează bara fixă
-
-        g.setColor(Color.RED);
-        g.drawRect((int)x + (int)((64.0f - 6)/2), (int)y + 40, 6, 10);
     }
 }

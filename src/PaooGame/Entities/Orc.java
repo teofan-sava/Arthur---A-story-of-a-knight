@@ -24,6 +24,29 @@ public class Orc extends Enemy{
         this.chaseSpeed = 1.0f;
     }
 
+    protected void loadAnimations(java.awt.image.BufferedImage[][] walk,
+                                  java.awt.image.BufferedImage[][] run,
+                                  java.awt.image.BufferedImage[][] idle,
+                                  java.awt.image.BufferedImage[][] attack,
+                                  java.awt.image.BufferedImage[][] walkAttack,
+                                  java.awt.image.BufferedImage[][] runAttack,
+                                  java.awt.image.BufferedImage[][] hurt,
+                                  java.awt.image.BufferedImage[][] die) {
+
+        String[] dirs = {"DOWN", "UP", "LEFT", "RIGHT"};
+
+        for (int i = 0; i < 4; i++) {
+            animations.put("WALK_" + dirs[i], new Animation(100, walk[i]));
+            animations.put("RUN_" + dirs[i], new Animation(120, run[i]));
+            animations.put("IDLE_" + dirs[i], new Animation(200, idle[i]));
+            animations.put("IDLE_ATTACK_" + dirs[i], new Animation(80, attack[i]));
+            animations.put("WALK_ATTACK_" + dirs[i], new Animation(80, walkAttack[i]));
+            animations.put("RUN_ATTACK_" + dirs[i], new Animation(80, runAttack[i]));
+            animations.put("HURT_" + dirs[i], new Animation(120, hurt[i]));
+            animations.put("DIE_" + dirs[i], new Animation(100, die[i]));
+        }
+    }
+
     @Override
     public void Update() {
         // Verificări prioritare (Moarte/Rănire)
@@ -113,11 +136,40 @@ public class Orc extends Enemy{
     }
 
     private void applyMovement() {
-        if (canMoveWithoutStacking()) {
-            move();
-        } else {
-            dirX = 0; dirY = 0;
+
+        if (canMoveWithoutStacking(dirX, dirY)) {
+            move(dirX, dirY);
+            return;
         }
+
+        // Alunecare pe X: Dacă e blocat diagonal, încercăm să mergem doar pe axa X
+        if (dirX != 0 && canMoveWithoutStacking(dirX, 0)) {
+            move(dirX, 0);
+            return;
+        }
+
+        // Alunecare pe Y: Dacă axa X e blocată, încercăm doar pe Y
+        if (dirY != 0 && canMoveWithoutStacking(0, dirY)) {
+            move(0, dirY);
+            return;
+        }
+
+        // Dacă e blocat și pe X și pe Y spre jucător
+        // Încercăm direcții perpendiculare ca să iasă din mulțime
+        if (dirX != 0 && dirY == 0) {
+            // Mergea stânga/dreapta, s-a blocat. Încearcă să ocolească pe sus sau pe jos
+            if (canMoveWithoutStacking(0, 1)) { move(0, 1); return; }
+            if (canMoveWithoutStacking(0, -1)) { move(0, -1); return; }
+        }
+        else if (dirY != 0 && dirX == 0) {
+            // Mergea sus/jos, s-a blocat. Încearcă să ocolească prin stânga sau dreapta
+            if (canMoveWithoutStacking(1, 0)) { move(1, 0); return; }
+            if (canMoveWithoutStacking(-1, 0)) { move(-1, 0); return; }
+        }
+
+        // Dacă absolut toate direcțiile sunt blocate (este înconjurat complet), abia atunci stă pe loc.
+        dirX = 0;
+        dirY = 0;
     }
 
     private void updateAnimationKey(float distance) {
@@ -179,13 +231,13 @@ public class Orc extends Enemy{
     }
 
     // Metodă pentru a preveni "clumping" (stivuirea orcilor)
-    private boolean canMoveWithoutStacking() {
+    private boolean canMoveWithoutStacking(int testDirX, int testDirY) {
 
-        if (dirX == 0 && dirY == 0) {
+        if (testDirX == 0 && testDirY == 0) {
             return true;
         }
 
-        Rectangle nextBounds = getCollisionBounds(dirX * speed, dirY * speed);
+        Rectangle nextBounds = getCollisionBounds(testDirX * speed, testDirY * speed);
 
         for (Enemy e : game.getEntityManager().getEnemies()) {
             if (e == this || e.isDead()) {
@@ -218,13 +270,13 @@ public class Orc extends Enemy{
         return (float) Math.sqrt(diffX * diffX + diffY * diffY);
     }
 
-    private void move() {
-        if (dirX != 0 && canMove(x + dirX * speed, y)) {
-            x += dirX * speed;
+    private void move(int moveX, int moveY) {
+        if (moveX != 0 && canMove(x + moveX * speed, y)) {
+            x += moveX * speed;
         }
 
-        if (dirY != 0 && canMove(x, y + dirY * speed)) {
-            y += dirY * speed;
+        if (moveY != 0 && canMove(x, y + moveY * speed)) {
+            y += moveY * speed;
         }
     }
 }

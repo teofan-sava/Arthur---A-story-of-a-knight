@@ -60,26 +60,27 @@ public class LevelManager {
 
 
         int numarInamici = 10;
-        int orciSpawnati = 0;
-        while (orciSpawnati < numarInamici) {
-            float randomX = (float) (Math.random() * 1000 + 200);
-            float randomY = (float) (Math.random() * 800 + 200);
-            float randomX2 = (float) (Math.random() * 1000 + 200);
-            float randomY2 = (float) (Math.random() * 800 + 200);
+        int inamiciSpawnati = 0;
 
-            Orc1 testOrc = new Orc1(game, randomX, randomY);
-            Orc2 testOrc2 = new Orc2(game, randomX2, randomY2);
+        EnemyType[] availableTypes = {EnemyType.ORC_WARRIOR, EnemyType.ORC_BRUTE};
 
-            if (testOrc.canMove(randomX, randomY) && !game.isLocationOccupied(testOrc.getCollisionBounds(0, 0))) {
-                entityManager.addEnemy(testOrc);
-                orciSpawnati++;
-            }
-            if (testOrc2.canMove(randomX2, randomY2) && !game.isLocationOccupied(testOrc2.getCollisionBounds(0, 0))) {
-                entityManager.addEnemy(testOrc2);
-                orciSpawnati++;
+        while (inamiciSpawnati < numarInamici) {
+            float randomX = 200 + (float) (Math.random() * 1000);
+            float randomY = 200 + (float) (Math.random() * 800);
+
+            // Alegem un inamic la întâmplare din lista de mai sus
+            int randomIndex = (int)(Math.random() * availableTypes.length);
+            EnemyType typeToSpawn = availableTypes[randomIndex];
+
+            // AICI FOLOSIM FACTORY-UL
+            Enemy newEnemy = EnemyFactory.createEnemy(typeToSpawn, game, randomX, randomY);
+
+            // Verificăm coliziunile o singură dată pentru inamicul generat
+            if (newEnemy.canMove(randomX, randomY) && !game.isLocationOccupied(newEnemy.getCollisionBounds(0, 0))) {
+                entityManager.addEnemy(newEnemy);
+                inamiciSpawnati++;
             }
         }
-
 
         game.setGate(new Gate(300, 300));
     }

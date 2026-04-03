@@ -13,73 +13,16 @@ public class Orc2 extends Orc{
         // Constructor: game, x, y, width, height, health (8 pt Orc2)
         super(game, x, y, 6, 2);
 
-        this.boundsX = 16;
-        this.boundsY = 10;
-        this.boundsWidth = 32;  // Lățimea corpului real
-        this.boundsHeight = 32; // Înălțimea corpului real
+        this.boundsX = 16; this.boundsY = 10;
+        this.boundsWidth = 32; this.boundsHeight = 32;
+        this.patrolSpeed = 0.8f; this.chaseSpeed = 1.5f;
 
-        this.patrolSpeed = 0.8f;
-        this.chaseSpeed = 1.5f;
-
-        this.random = new Random();
-        initAnimations();
         currentKey = "IDLE_DOWN";
-    }
 
-    private void initAnimations() {
-
-        // WALK
-        animations.put("WALK_DOWN",  new Animation(100, Assets.orc2Walk[0]));
-        animations.put("WALK_UP",    new Animation(100, Assets.orc2Walk[1]));
-        animations.put("WALK_LEFT",  new Animation(100, Assets.orc2Walk[2]));
-        animations.put("WALK_RIGHT", new Animation(100, Assets.orc2Walk[3]));
-
-        //RUN
-        animations.put("RUN_DOWN",  new Animation(120, Assets.orc2Run[0]));
-        animations.put("RUN_UP",    new Animation(120, Assets.orc2Run[1]));
-        animations.put("RUN_LEFT",  new Animation(120, Assets.orc2Run[2]));
-        animations.put("RUN_RIGHT", new Animation(120, Assets.orc2Run[3]));
-
-        // IDLE
-        animations.put("IDLE_DOWN",  new Animation(200, Assets.orc2Idle[0]));
-        animations.put("IDLE_UP",    new Animation(200, Assets.orc2Idle[1]));
-        animations.put("IDLE_LEFT",  new Animation(200, Assets.orc2Idle[2]));
-        animations.put("IDLE_RIGHT", new Animation(200, Assets.orc2Idle[3]));
-
-        // ATACK (Idle, Walk, Run)
-        animations.put("IDLE_ATTACK_DOWN", new Animation(80, Assets.orc2Attack[0]));
-        animations.put("IDLE_ATTACK_UP", new Animation(80, Assets.orc2Attack[1]));
-        animations.put("IDLE_ATTACK_LEFT", new Animation(80, Assets.orc2Attack[2]));
-        animations.put("IDLE_ATTACK_RIGHT", new Animation(80, Assets.orc2Attack[3]));
-
-        animations.put("WALK_ATTACK_DOWN", new Animation(80, Assets.orc2WalkAndAttack[0]));
-        animations.put("WALK_ATTACK_UP", new Animation(80, Assets.orc2WalkAndAttack[1]));
-        animations.put("WALK_ATTACK_LEFT", new Animation(80, Assets.orc2WalkAndAttack[2]));
-        animations.put("WALK_ATTACK_RIGHT", new Animation(80, Assets.orc2WalkAndAttack[3]));
-
-        animations.put("RUN_ATTACK_DOWN", new Animation(80, Assets.orc2RunAndAttack[0]));
-        animations.put("RUN_ATTACK_UP", new Animation(80, Assets.orc2RunAndAttack[1]));
-        animations.put("RUN_ATTACK_LEFT", new Animation(80, Assets.orc2RunAndAttack[2]));
-        animations.put("RUN_ATTACK_RIGHT", new Animation(80, Assets.orc2RunAndAttack[3]));
-
-        // HURT
-        animations.put("HURT_DOWN", new Animation(120, Assets.orc2Hurt[0]));
-        animations.put("HURT_UP", new Animation(120, Assets.orc2Hurt[1]));
-        animations.put("HURT_LEFT", new Animation(120, Assets.orc2Hurt[2]));
-        animations.put("HURT_RIGHT", new Animation(120, Assets.orc2Hurt[3]));
-
-        // DIE
-        animations.put("DIE_DOWN", new Animation(100, Assets.orc2Die[0]));
-        animations.put("DIE_UP", new Animation(100, Assets.orc2Die[1]));
-        animations.put("DIE_LEFT", new Animation(100, Assets.orc2Die[2]));
-        animations.put("DIE_RIGHT", new Animation(100, Assets.orc2Die[3]));
-    }
-
-    @Override
-    public void Draw(Graphics g) {
-        super.Draw(g);
-        //g.setColor(Color.BLUE);
-        // Desenează chenarul albastru al hitbox-ului de damage
-        //g.drawRect((int)(x + boundsX), (int)(y + boundsY), boundsWidth, boundsHeight);
+        loadAnimations(
+                Assets.orc2Walk, Assets.orc2Run, Assets.orc2Idle,
+                Assets.orc2Attack, Assets.orc2WalkAndAttack,
+                Assets.orc2RunAndAttack, Assets.orc2Hurt, Assets.orc2Die
+        );
     }
 }

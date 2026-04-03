@@ -82,7 +82,6 @@ public class Game implements Runnable {
         return false;
     }
 
-
     @Override
     public void run() {
         InitGame();
