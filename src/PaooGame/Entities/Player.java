@@ -3,12 +3,13 @@ package PaooGame.Entities;
 import PaooGame.Game;
 import PaooGame.Graphics.Animation;
 import PaooGame.Graphics.Assets;
+
 import java.awt.*;
 
 public class Player extends Creature {
 
-    private final int walkSpeed = 2;        // Viteze de mers
-    private final int runSpeed = 4;         // și alergat
+    private int walkSpeed = 2;        // Viteze de mers
+    private int runSpeed = 20;         // și alergat
     private final int REACH_LR = 25;  // Sabia ajunge mai departe în lateral
     private final int REACH_UD = 15;  // Sabia ajunge mai puțin în sus/jos
     private final int SWING_SIZE = 25; // Lățimea arcului sabiei
@@ -20,6 +21,8 @@ public class Player extends Creature {
     private final long invincibilityCooldown = 1000; // 1 secundă invincibilitate după ce ia damage
 
     private boolean hasDealtDamage = false; // Flag pentru a preveni multi-hit
+    public boolean hasKey = false;
+
 
     public Player(Game game, float x, float y) {
 
@@ -106,10 +109,22 @@ public class Player extends Creature {
         float nextX = x;
         float nextY = y;
 
-        if (game.GetKeyManager().up)    { nextY -= speed; lastDirection = "UP"; }
-        if (game.GetKeyManager().down)  { nextY += speed; lastDirection = "DOWN"; }
-        if (game.GetKeyManager().left)  { nextX -= speed; lastDirection = "LEFT"; }
-        if (game.GetKeyManager().right) { nextX += speed; lastDirection = "RIGHT"; }
+        if (game.GetKeyManager().up) {
+            nextY -= speed;
+            lastDirection = "UP";
+        }
+        if (game.GetKeyManager().down) {
+            nextY += speed;
+            lastDirection = "DOWN";
+        }
+        if (game.GetKeyManager().left) {
+            nextX -= speed;
+            lastDirection = "LEFT";
+        }
+        if (game.GetKeyManager().right) {
+            nextX += speed;
+            lastDirection = "RIGHT";
+        }
 
         if (canMove(nextX, y)) x = nextX;
         if (canMove(x, nextY)) y = nextY;
@@ -152,10 +167,18 @@ public class Player extends Creature {
 
         // Aplicăm razele asimetrice (LR vs UD) calculate anterior
         switch (lastDirection) {
-            case "UP":    attackRect.setBounds(body.x + body.width / 2 - SWING_SIZE / 2, body.y - REACH_UD + overlap, SWING_SIZE, REACH_UD); break;
-            case "DOWN":  attackRect.setBounds(body.x + body.width / 2 - SWING_SIZE / 2, body.y + body.height - overlap, SWING_SIZE, REACH_UD); break;
-            case "LEFT":  attackRect.setBounds(body.x - REACH_LR + overlap, body.y + body.height / 2 - SWING_SIZE / 2, REACH_LR, SWING_SIZE); break;
-            case "RIGHT": attackRect.setBounds(body.x + body.width - overlap, body.y + body.height / 2 - SWING_SIZE / 2, REACH_LR, SWING_SIZE); break;
+            case "UP":
+                attackRect.setBounds(body.x + body.width / 2 - SWING_SIZE / 2, body.y - REACH_UD + overlap, SWING_SIZE, REACH_UD);
+                break;
+            case "DOWN":
+                attackRect.setBounds(body.x + body.width / 2 - SWING_SIZE / 2, body.y + body.height - overlap, SWING_SIZE, REACH_UD);
+                break;
+            case "LEFT":
+                attackRect.setBounds(body.x - REACH_LR + overlap, body.y + body.height / 2 - SWING_SIZE / 2, REACH_LR, SWING_SIZE);
+                break;
+            case "RIGHT":
+                attackRect.setBounds(body.x + body.width - overlap, body.y + body.height / 2 - SWING_SIZE / 2, REACH_LR, SWING_SIZE);
+                break;
         }
 
         // Verificăm coliziunea cu inamicii
@@ -178,6 +201,11 @@ public class Player extends Creature {
         } else {
             currentKey = baseState + "_" + lastDirection;
         }
+    }
+
+    public void setDrunkness() {
+        runSpeed = -runSpeed;
+        walkSpeed = -walkSpeed;
     }
 
     public void drawHUD(Graphics g) {

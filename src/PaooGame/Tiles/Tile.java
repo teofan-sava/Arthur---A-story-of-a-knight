@@ -42,8 +42,23 @@ public class Tile
     public static Tile walLNW = new WallTile(Assets.wallNW, 16);
     public static Tile walLNE = new WallTile(Assets.wallNE, 18);
 
+    public static Tile RoundedCornerWallLeft = new WallTile(Assets.RoundedCornerWallLeft, 32);
+    public static Tile RoundedCornerWallRight = new WallTile(Assets.RoundedCornerWallRight,34);
+    public static Tile RoundedCornerWallLeftUp = new WallTile(Assets.RoundedCornerWallLeftUp,19);
+    public static Tile RoundedCornerWallRightUp = new WallTile(Assets.RoundedCornerWallRightUp, 21);
+
+    public static Tile Stairs_CornerNW = new HigherFloorTile(Assets.Stairs_CornerNW, 65);
+    public static Tile Stairs_CornerNE = new HigherFloorTile(Assets.Stairs_CornerNE, 67);
+    public static Tile Stairs_CornerSW = new HigherFloorTile(Assets.Stairs_CornerSW, 91);
+    public static Tile Stairs_CornerSE = new HigherFloorTile(Assets.Stairs_CornerSE, 93);
+    public static Tile Stairs_SideLeft = new HigherFloorTile(Assets.Stairs_SideLeft, 78);
+    public static Tile Stairs_SideRight = new HigherFloorTile(Assets.Stairs_SideRight, 80);
+    public static Tile Stairs_SideUp = new HigherFloorTile(Assets.Stairs_SideUp, 66);
+    public static Tile Stairs_SideDown = new HigherFloorTile(Assets.Stairs_SideDown, 92);
+
+
     public static Tile stairs = new StairsTile(114);
-    public static Tile stairsR = new StairsTile(116);
+
     public static final int TILE_WIDTH  = 48;                       /*!< Latimea unei dale.*/
     public static final int TILE_HEIGHT = 48;                       /*!< Inaltimea unei dale.*/
 

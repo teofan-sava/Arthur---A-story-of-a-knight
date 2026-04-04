@@ -8,8 +8,7 @@ import java.nio.Buffer;
 
     Game assets include tot ce este folosit intr-un joc: imagini, sunete, harti etc.
  */
-public class Assets
-{
+public class Assets {
     /// Referinte catre elementele grafice utilizate in joc.
 
     //Jucătorul
@@ -68,56 +67,78 @@ public class Assets
     public static BufferedImage wallNE;
     public static BufferedImage wallNW;
 
+    public static BufferedImage RoundedCornerWallLeft;
+    public static BufferedImage RoundedCornerWallLeftUp;
+    public static BufferedImage RoundedCornerWallRight;
+    public static BufferedImage RoundedCornerWallRightUp;
 
     public static BufferedImage openedGate;
     public static BufferedImage closedGate;
+    public static BufferedImage closedSteelGate;
+
     public static BufferedImage floor_s;
     public static BufferedImage stairs;
-    public static BufferedImage stairsR;
+
+    public static BufferedImage Stairs_CornerSW;
+    public static BufferedImage Stairs_CornerSE;
+    public static BufferedImage Stairs_CornerNW;
+    public static BufferedImage Stairs_CornerNE;
+    public static BufferedImage Stairs_SideUp;
+    public static BufferedImage Stairs_SideDown;
+    public static BufferedImage Stairs_SideLeft;
+    public static BufferedImage Stairs_SideRight;
 
     public static BufferedImage btnStart;
     public static BufferedImage btnExit;
+
+    public static BufferedImage unusedWineBarrel;
+    public static BufferedImage usedWineBarrel;
+
+    public static BufferedImage chestClosed;
+    public static BufferedImage chestOpen;
+    public static BufferedImage key;
 
 
     // Metodă ajutătoare pentru a extrage un șir de cadre de pe un anumit rând
     private static BufferedImage[] getAnimationRow(SpriteSheet sheet, int row, int count) {
         BufferedImage[] frames = new BufferedImage[count];
-        for(int i = 0; i < count; i++) {
+        for (int i = 0; i < count; i++) {
             frames[i] = sheet.crop(i, row);
         }
         return frames;
     }
 
-    public static void Init()
-    {
-        SpriteSheet walls_floor = new SpriteSheet(ImageLoader.LoadImage("/textures/DungeonTexture/walls_floor.png"), 16 ,16 );
+    public static void Init() {
+        SpriteSheet walls_floor = new SpriteSheet(ImageLoader.LoadImage("/textures/DungeonTexture/walls_floor.png"), 16, 16);
+        SpriteSheet objects = new SpriteSheet(ImageLoader.LoadImage("/textures/DungeonTexture/Objects.png"), 16, 16);
+        SpriteSheet other_object = new SpriteSheet(ImageLoader.LoadImage("/textures/TrapsAndObjectsTexture/Other_objects.png"), 16, 16);
 
-        SpriteSheet walkSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Walk_with_shadow.png"),64,64);
-        SpriteSheet idleSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Idle_with_shadow.png"),64,64);
-        SpriteSheet runSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Run_with_shadow.png"),64,64);
-        SpriteSheet attackSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_attack_with_shadow.png"),64,64);
-        SpriteSheet walkAndAttackSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Walk_Attack_with_shadow.png"),64,64);
-        SpriteSheet runAndAttackSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Run_Attack_with_shadow.png"),64,64);
-        SpriteSheet hurtSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Hurt_with_shadow.png"),64,64);
-        SpriteSheet dieSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Death_with_shadow.png"),64,64);
+        SpriteSheet walkSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Walk_with_shadow.png"), 64, 64);
+        SpriteSheet idleSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Idle_with_shadow.png"), 64, 64);
+        SpriteSheet runSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Run_with_shadow.png"), 64, 64);
+        SpriteSheet attackSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_attack_with_shadow.png"), 64, 64);
+        SpriteSheet walkAndAttackSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Walk_Attack_with_shadow.png"), 64, 64);
+        SpriteSheet runAndAttackSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Run_Attack_with_shadow.png"), 64, 64);
+        SpriteSheet hurtSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Hurt_with_shadow.png"), 64, 64);
+        SpriteSheet dieSheet = new SpriteSheet(ImageLoader.LoadImage("/textures/HeroTexture/Swordsman_lvl3_Death_with_shadow.png"), 64, 64);
 
-        SpriteSheet walkOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_walk_with_shadow.png"),64,64);
-        SpriteSheet idleOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_idle_with_shadow.png"),64,64);
-        SpriteSheet runOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_run_with_shadow.png"),64,64);
-        SpriteSheet attackOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_attack_with_shadow.png"),64,64);
-        SpriteSheet walkAndAttackOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_walk_attack_front _with_shadow.png"),64,64);
-        SpriteSheet runAndAttackOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_run_attack_front_with_shadow.png"),64,64);
-        SpriteSheet hurtOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_hurt_with_shadow.png"),64,64);
-        SpriteSheet dieOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_death_with_shadow.png"),64,64);
+        SpriteSheet walkOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_walk_with_shadow.png"), 64, 64);
+        SpriteSheet idleOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_idle_with_shadow.png"), 64, 64);
+        SpriteSheet runOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_run_with_shadow.png"), 64, 64);
+        SpriteSheet attackOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_attack_with_shadow.png"), 64, 64);
+        SpriteSheet walkAndAttackOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_walk_attack_front _with_shadow.png"), 64, 64);
+        SpriteSheet runAndAttackOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_run_attack_front_with_shadow.png"), 64, 64);
+        SpriteSheet hurtOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_hurt_with_shadow.png"), 64, 64);
+        SpriteSheet dieOrc1Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc1/orc1_death_with_shadow.png"), 64, 64);
 
-        SpriteSheet walkOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_walk_with_shadow.png"),64,64);
-        SpriteSheet idleOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_idle_with_shadow.png"),64,64);
-        SpriteSheet runOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_run_with_shadow.png"),64,64);
-        SpriteSheet attackOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_attack_with_shadow.png"),64,64);
-        SpriteSheet walkAndAttackOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_walk_attack_with_shadow.png"),64,64);
-        SpriteSheet runAndAttackOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_run_attack_with_shadow.png"),64,64);
-        SpriteSheet hurtOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_hurt_with_shadow.png"),64,64);
-        SpriteSheet dieOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_death_with_shadow.png"),64,64);
+        SpriteSheet walkOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_walk_with_shadow.png"), 64, 64);
+        SpriteSheet idleOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_idle_with_shadow.png"), 64, 64);
+        SpriteSheet runOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_run_with_shadow.png"), 64, 64);
+        SpriteSheet attackOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_attack_with_shadow.png"), 64, 64);
+        SpriteSheet walkAndAttackOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_walk_attack_with_shadow.png"), 64, 64);
+        SpriteSheet runAndAttackOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_run_attack_with_shadow.png"), 64, 64);
+        SpriteSheet hurtOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_hurt_with_shadow.png"), 64, 64);
+        SpriteSheet dieOrc2Sheet = new SpriteSheet(ImageLoader.LoadImage("/textures/OrcsTexture/Orc2/orc2_death_with_shadow.png"), 64, 64);
 
         /// PLAYER
         playerWalk = new BufferedImage[4][];
@@ -169,7 +190,7 @@ public class Assets
         playerDie[3] = getAnimationRow(dieSheet, 3, 7);
 
         /// ORCS
-        
+
         /// ORC 1
         orc1Walk = new BufferedImage[4][];
         orc1Walk[0] = getAnimationRow(walkOrc1Sheet, 0, 6); // Jos
@@ -218,7 +239,7 @@ public class Assets
         orc1Die[1] = getAnimationRow(dieOrc1Sheet, 1, 8);
         orc1Die[2] = getAnimationRow(dieOrc1Sheet, 2, 8);
         orc1Die[3] = getAnimationRow(dieOrc1Sheet, 3, 8);
-        
+
         /// ORC 2
         orc2Walk = new BufferedImage[4][];
         orc2Walk[0] = getAnimationRow(walkOrc2Sheet, 0, 6); // Jos
@@ -267,48 +288,68 @@ public class Assets
         orc2Die[1] = getAnimationRow(dieOrc2Sheet, 1, 8);
         orc2Die[2] = getAnimationRow(dieOrc2Sheet, 2, 8);
         orc2Die[3] = getAnimationRow(dieOrc2Sheet, 3, 8);
-        
+
         /// OBJECTS
-        floor_s = walls_floor.crop(1,6);
-        stairs = walls_floor.crop(10,8);
-        stairsR = walls_floor.crop(12,8);
+        floor_s = walls_floor.crop(1, 6);
+        stairs = walls_floor.crop(10, 8);
+
 
         //pereți
-        black_wall = walls_floor.crop(1,1);
+        black_wall = walls_floor.crop(1, 1);
 
-        wallBotLeft = walls_floor.crop(0,4);
-        wallBotMid = walls_floor.crop(1,4);
-        wallBotRight = walls_floor.crop(2,4);
+        wallBotLeft = walls_floor.crop(0, 4);
+        wallBotMid = walls_floor.crop(1, 4);
+        wallBotRight = walls_floor.crop(2, 4);
 
         wallMidLeft = walls_floor.crop(0, 3);
         wallMidMid = walls_floor.crop(1, 3);
         wallMidRight = walls_floor.crop(2, 3);
 
-        wallTopLeft = walls_floor.crop (0,2);
-        wallTopMid = walls_floor.crop (1,2);
-        wallTopRight = walls_floor.crop (2,2);
+        wallTopLeft = walls_floor.crop(0, 2);
+        wallTopMid = walls_floor.crop(1, 2);
+        wallTopRight = walls_floor.crop(2, 2);
 
-        wallLeft = walls_floor.crop(0,1);
-        wallRight = walls_floor.crop(2,1);
+        wallLeft = walls_floor.crop(0, 1);
+        wallRight = walls_floor.crop(2, 1);
 
-        wallBackLeft = walls_floor.crop(0,0);
-        wallBackMid = walls_floor.crop(1,0);
-        wallBackRight = walls_floor.crop(2,0);
+        wallBackLeft = walls_floor.crop(0, 0);
+        wallBackMid = walls_floor.crop(1, 0);
+        wallBackRight = walls_floor.crop(2, 0);
 
-        wallCornerNW = walls_floor.crop(3,0);
-        wallCornerNE = walls_floor.crop(5,0);
-        wallCornerSW = walls_floor.crop(3,3);
-        wallCornerSE = walls_floor.crop(5,3);
-        wallNW = walls_floor.crop(3,1);
-        wallNE = walls_floor.crop(5,1);
+        wallCornerNW = walls_floor.crop(3, 0);
+        wallCornerNE = walls_floor.crop(5, 0);
+        wallCornerSW = walls_floor.crop(3, 3);
+        wallCornerSE = walls_floor.crop(5, 3);
+        wallNW = walls_floor.crop(3, 1);
+        wallNE = walls_floor.crop(5, 1);
 
+        RoundedCornerWallLeft = walls_floor.crop(6, 2);
+        RoundedCornerWallLeftUp = walls_floor.crop(6, 1);
+        RoundedCornerWallRight = walls_floor.crop(8, 2);
+        RoundedCornerWallRightUp = walls_floor.crop(8, 1);
 
-        closedGate = walls_floor.crop(7,21,2,2);
-        openedGate = walls_floor.crop(3,21,2,2);
+        Stairs_CornerNW = walls_floor.crop(0, 5);
+        Stairs_CornerNE = walls_floor.crop(2, 5);
+        Stairs_CornerSW = walls_floor.crop(0, 7);
+        Stairs_CornerSE = walls_floor.crop(2, 7);
+        Stairs_SideLeft = walls_floor.crop(0, 6);
+        Stairs_SideUp = walls_floor.crop(1, 5);
+        Stairs_SideRight = walls_floor.crop(2, 6);
+        Stairs_SideDown = walls_floor.crop(1, 7);
+
+        closedGate = walls_floor.crop(7, 21, 2, 2);
+        openedGate = walls_floor.crop(3, 21, 2, 2);
+        closedSteelGate = walls_floor.crop(5, 21, 2, 2);
 
         btnStart = ImageLoader.LoadImage("/textures/Buttons/PlayButton.png");
         btnExit = ImageLoader.LoadImage("/textures/Buttons/ExitButton.png");
 
+        unusedWineBarrel = other_object.crop(0, 3, 2, 3);
+        usedWineBarrel = other_object.crop(2, 3, 2, 3);
+
+        key = objects.crop(3, 0);
+        chestClosed = objects.crop(8, 0, 2, 2);
+        chestOpen = objects.crop(10, 0, 2, 2);
 
 
     }

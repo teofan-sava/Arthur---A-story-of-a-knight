@@ -2,12 +2,17 @@ package PaooGame;
 
 
 import PaooGame.Entities.*;
+import PaooGame.Entities.Objects.InteractableObjects.Chest;
+import PaooGame.Entities.Objects.InteractableObjects.Gate;
+import PaooGame.Entities.Objects.InteractableObjects.WineBarrel;
 import PaooGame.GameWindow.GameWindow;
 import PaooGame.Graphics.Assets;
+import PaooGame.Graphics.FogOfWar;
 import PaooGame.Graphics.Map;
 
 import java.awt.*;
 import java.awt.image.BufferStrategy;
+import java.util.ArrayList;
 
 public class Game implements Runnable {
     private GameWindow wnd;
@@ -23,8 +28,10 @@ public class Game implements Runnable {
     private Map[] maps;
     private Map currentMap;
     private Gate gate;
+    private Chest chest;
+    private ArrayList<WineBarrel> wine = new ArrayList<>();
     private Camera camera;
-
+    private FogOfWar fogOfWar;
     public enum GameState{
         MENU,
         PLAYING
@@ -53,7 +60,7 @@ public class Game implements Runnable {
         Assets.Init();
         maps = new Map[2];
         maps[0] = new Map("/Maps/mainMenu.json");
-        maps[1] = new Map("/Maps/level1_test.json");
+        maps[1] = new Map("/Maps/Level1.json");
 
         levelManager = new LevelManager(this);
         currentMap = maps[0];
@@ -63,7 +70,7 @@ public class Game implements Runnable {
 
         btnStart = new MenuButton(this, player, 300, 300, 150, 50, "START");
         btnExit = new MenuButton(this, player, 500, 300, 150, 50, "EXIT");
-        gate = new Gate(300, 300);
+
         camera = new Camera(1920, 1080);
     }
 
@@ -150,12 +157,26 @@ public class Game implements Runnable {
         } else if (currentState == GameState.PLAYING) {
 
             if (entityManager != null) entityManager.Update();
+            if (chest != null) chest.Update();
+            if (gate != null) gate.Update();
+            if (fogOfWar != null && player != null) fogOfWar.Update(player);
+            if(wine != null)
+                for (WineBarrel i : wine)
+                    i.Update();
         }
 
 
         if (currentMap != null && player != null) {
             camera.centerOnPlayer(player, currentMap.getWidthInPixels(), currentMap.getHeightInPixels());
         }
+    //System.out.println("x: " + player.getX());
+    //System.out.println("y: " + player.getY());
+
+    }
+
+    public void resetWine()
+    {
+        this.wine.clear();
     }
     public void setCurrentState(GameState state) { this.currentState = state; }
     public void setCurrentMap(Map map) { this.currentMap = map; }
@@ -164,8 +185,11 @@ public class Game implements Runnable {
     }
     public Player getPlayer() { return player;}
     public void setGate(Gate gate) { this.gate = gate; }
+    public void setChest(Chest chest) { this.chest = chest; }
+    public void setWine(WineBarrel barrel){this.wine.add(barrel); }
     public LevelManager getLevelManager() {return levelManager; }
     public Map[] getMaps() {return maps;}
+    public void setFogOfWar(FogOfWar fow) { this.fogOfWar = fow; }
 
     private void Draw() {
         bs = wnd.GetCanvas().getBufferStrategy();
@@ -187,8 +211,8 @@ public class Game implements Runnable {
         g2d.translate(-camera.getXOffset(), -camera.getYOffset());
 
         if(currentMap!=null) {
-            currentMap.DrawLayer(g, 0, null);
-            currentMap.DrawLayer(g, 1, null);
+            currentMap.DrawLayer(g, 0, null, camera);
+            currentMap.DrawLayer(g, 1, null, camera);
         }
 
         if (currentState == GameState.MENU) {
@@ -198,9 +222,17 @@ public class Game implements Runnable {
         }
         else if (currentState == GameState.PLAYING) {
             if (gate != null) gate.Draw(g);
+            if (chest != null) chest.Draw(g);
+            g.drawImage(Assets.closedSteelGate, 144,96, 96,96 , null);
             if (entityManager != null) entityManager.Draw(g);
             if (currentMap != null && currentMap.getLayerCount() == 3) {
-                currentMap.DrawLayer(g, 2, player);
+                currentMap.DrawLayer(g, 2, player, camera);
+            }
+            if(wine != null)
+                for (WineBarrel i : wine)
+                    i.Draw(g);
+            if (fogOfWar != null) {
+                fogOfWar.Draw(g, camera);
             }
         }
 

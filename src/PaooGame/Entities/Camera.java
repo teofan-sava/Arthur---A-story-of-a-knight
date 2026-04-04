@@ -25,7 +25,6 @@ public class Camera {
         float visibleHeight = screenHeight / zoom;
 
 
-
         //liomitari ale camerei
         if (xOffset < 0) {
             xOffset = 0;
@@ -42,9 +41,28 @@ public class Camera {
     }
 
 
-    public float getXOffset() { return xOffset; }
-    public float getYOffset() { return yOffset; }
+    public float getXOffset() {
+        return xOffset;
+    }
 
-    public float getZoom() { return zoom; }
-    public void setZoom(float zoom) { this.zoom = zoom; }
+    public float getYOffset() {
+        return yOffset;
+    }
+
+    public float getZoom() {
+        return zoom;
+    }
+
+    public void setZoom(float zoom) {
+        this.zoom = zoom;
+    }
+
+
+    public int getScreenWidth() {
+        return screenWidth;
+    }
+
+    public int getScreenHeight() {
+        return screenHeight;
+    }
 }

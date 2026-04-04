@@ -1,5 +1,6 @@
 package PaooGame.Graphics;
 
+import PaooGame.Entities.Camera;
 import com.google.gson.Gson;
 import PaooGame.Tiles.Tile;
 import java.awt.*;
@@ -27,7 +28,7 @@ public class Map {
     }
 
 
-    public void DrawLayer(Graphics g, int layerIndex, PaooGame.Entities.Player player) {
+    public void DrawLayer(Graphics g, int layerIndex, PaooGame.Entities.Player player, Camera camera) {
         if (mapData == null || mapData.layers == null || layerIndex >= mapData.layers.length) {
             return;
         }
@@ -38,9 +39,14 @@ public class Map {
 
         AlphaComposite originalComposite = (AlphaComposite) g2d.getComposite();
         AlphaComposite transparentComposite = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.4f);
+        int startX = Math.max(0, (int) (camera.getXOffset() / Tile.TILE_WIDTH));
+        int startY = Math.max(0, (int) (camera.getYOffset() / Tile.TILE_HEIGHT));
+        int endX   = Math.min(layer.width,  startX + (int) (camera.getScreenWidth()  / Tile.TILE_WIDTH)  + 2);
+        int endY   = Math.min(layer.height, startY + (int) (camera.getScreenHeight() / Tile.TILE_HEIGHT) +2);
 
-        for (int y = 0; y < layer.height; y++) {
-            for (int x = 0; x < layer.width; x++) {
+
+        for (int y = startY; y < endY; y++) {
+            for (int x = startX; x < endX; x++) {
                 int tileId = layer.data[x + y * layer.width];
 
                 if (tileId > 0) {
@@ -116,5 +122,15 @@ public class Map {
     public int getHeightInPixels() {
         if (mapData == null) return 0;
         return mapData.height * Tile.TILE_HEIGHT;
+    }
+
+    public int getWidth() {
+        if (mapData == null) return 0;
+        return mapData.width;
+    }
+
+    public int getHeight() {
+        if (mapData == null) return 0;
+        return mapData.height;
     }
 }

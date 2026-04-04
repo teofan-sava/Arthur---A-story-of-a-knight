@@ -36,6 +36,8 @@ public abstract class Entity {
     public float getY() { return y; }
     public int getWidth() { return width; }
     public int getHeight() { return height; }
+    public int getHealth(){ return health;}
+    public int getMaxHealth(){ return  maxHealth;}
 
     // --- SETTERS ---
     // Utili dacă vrei să teleportezi o entitate
@@ -43,4 +45,6 @@ public abstract class Entity {
     public void setY(float y) { this.y = y; }
     public void setWidth(int width) { this.width = width; }
     public void setHeight(int height) { this.height = height; }
+    public void setHealth(int health){ this.health = health;}
+
 }
