@@ -26,7 +26,7 @@ public class Gate extends InteractiveEntity {
             if (p.hasKey) {
                 isOpen = true;
                 p.hasKey = false;
-                System.out.println("ai deschis poarta bai baiatule!");
+                System.out.println("ai deschis poarta bai băiatule!");
 
                 // schimbarea nivelului
 
@@ -39,7 +39,6 @@ public class Gate extends InteractiveEntity {
     @Override
     public void Draw(Graphics g) {
 
-
         BufferedImage gateImg;
         String mesaj = "";
 
@@ -47,7 +46,6 @@ public class Gate extends InteractiveEntity {
             gateImg = Assets.closedSteelGate;
         else
             gateImg = isOpen ? Assets.openedGate : Assets.closedGate;
-
 
         if (gateImg != null) {
             g.drawImage(gateImg, x, y, width, height, null);

@@ -55,15 +55,24 @@ public class LevelManager {
         Player player = game.getPlayer();
 
         switch (level) {
-            case 1:
+            case 0:
                 setupLevel_1(player);
                 break;
         }
     }
 
+    public void loadLevelDirect(int levelIndex) {
+        this.level = levelIndex;
+
+        game.setCurrentMap(game.getMaps()[levelIndex]);
+        game.setCurrentState(Game.GameState.PLAYING);
+        game.getEntityManager().getEnemies().clear();
+    }
+
     private void setupLevel_1(Player player) {
         player.setY(200);
         player.setX(200);
+        player.setHealth(10);
         ArrayList<ObjectCoordinate> chestAndWine = new ArrayList<>();
         loadCoodinates1(chestAndWine);
         game.resetWine();
@@ -122,6 +131,10 @@ public class LevelManager {
         chestAndWine.add(new ObjectCoordinate(2348, 1784));
         chestAndWine.add(new ObjectCoordinate(3178, 180));
         chestAndWine.add(new ObjectCoordinate(1300, 2286));
+    }
+
+    public int getCurrentLevelIndex() {
+        return level;
     }
 }
 

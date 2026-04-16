@@ -17,7 +17,7 @@ public class Chest extends InteractiveEntity {
     protected void onInteract(Player p) {
         if (state == 0) {
             state = 1;
-            System.out.println("You have opened the key");
+            System.out.println("You have opened the chest");
         } else if (state == 1) {
             state = 2;
             p.hasKey = true;

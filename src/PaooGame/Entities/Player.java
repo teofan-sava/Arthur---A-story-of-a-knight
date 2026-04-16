@@ -9,10 +9,15 @@ import java.awt.*;
 public class Player extends Creature {
 
     private int walkSpeed = 2;        // Viteze de mers
-    private int runSpeed = 20;         // și alergat
-    private final int REACH_LR = 25;  // Sabia ajunge mai departe în lateral
-    private final int REACH_UD = 15;  // Sabia ajunge mai puțin în sus/jos
-    private final int SWING_SIZE = 25; // Lățimea arcului sabiei
+    private int runSpeed = 5;         // și alergat
+
+    private final int REACH_UP = 22;
+    private final int REACH_DOWN = 25;
+    private final int REACH_SIDE = 24;
+
+    private final int SWING_WIDTH_UP = 50;
+    private final int SWING_WIDTH_DOWN = 35;
+    private final int SWING_HEIGHT_SIDE = 40;
 
     private long lastAttackTimer = 0;
     private final long attackCooldown = 500;
@@ -43,16 +48,16 @@ public class Player extends Creature {
         String[] dirs = {"DOWN", "LEFT", "RIGHT", "UP"};
 
         for (int i = 0; i < 4; i++) {
-            animations.put("WALK_" + dirs[i], new Animation(100, Assets.playerWalk[i]));
-            animations.put("RUN_" + dirs[i], new Animation(70, Assets.playerRun[i]));
-            animations.put("IDLE_" + dirs[i], new Animation(200, Assets.playerIdle[i]));
+            animations.put("WALK_" + dirs[i], new Animation(100, Assets.anims.get("PLAYER_WALK")[i]));
+            animations.put("RUN_" + dirs[i], new Animation(70, Assets.anims.get("PLAYER_RUN")[i]));
+            animations.put("IDLE_" + dirs[i], new Animation(200, Assets.anims.get("PLAYER_IDLE")[i]));
 
-            animations.put("IDLE_ATTACK_" + dirs[i], new Animation(80, Assets.playerAttack[i]));
-            animations.put("WALK_ATTACK_" + dirs[i], new Animation(80, Assets.playerWalkAndAttack[i]));
-            animations.put("RUN_ATTACK_" + dirs[i], new Animation(80, Assets.playerRunAndAttack[i]));
+            animations.put("IDLE_ATTACK_" + dirs[i], new Animation(80, Assets.anims.get("PLAYER_ATTACK")[i]));
+            animations.put("WALK_ATTACK_" + dirs[i], new Animation(80, Assets.anims.get("PLAYER_WALK_ATTACK")[i]));
+            animations.put("RUN_ATTACK_" + dirs[i], new Animation(80, Assets.anims.get("PLAYER_RUN_ATTACK")[i]));
 
-            animations.put("HURT_" + dirs[i], new Animation(100, Assets.playerHurt[i]));
-            animations.put("DIE_" + dirs[i], new Animation(100, Assets.playerDie[i]));
+            animations.put("HURT_" + dirs[i], new Animation(100, Assets.anims.get("PLAYER_HURT")[i]));
+            animations.put("DIE_" + dirs[i], new Animation(100, Assets.anims.get("PLAYER_DIE")[i]));
         }
     }
 
@@ -90,10 +95,18 @@ public class Player extends Creature {
         Rectangle playerHitbox = getCollisionBounds(0, 0);
 
         for (Enemy e : game.getEntityManager().getEnemies()) {
-            if (!e.isDead() && playerHitbox.intersects(e.getCollisionBounds(0, 0))) {
-                TakeDamage(1); // Jucătorul ia 1 damage
-                lastHurtTimer = System.currentTimeMillis(); // Resetăm timer-ul
-                break; // Ieșim din loop pentru a lua damage doar de la un singur orc pe frame
+            if (e.isDead()) continue;
+
+            Rectangle enemyFootHitbox = e.getCollisionBounds(0, 0);
+            int footHeight = 20; // Dimensiunea zonei picioarelor în pixeli
+
+            enemyFootHitbox.y = enemyFootHitbox.y + enemyFootHitbox.height - footHeight;
+            enemyFootHitbox.height = footHeight;
+
+            if (playerHitbox.intersects(enemyFootHitbox)) {
+                TakeDamage(1);
+                lastHurtTimer = System.currentTimeMillis();
+                break;
             }
         }
     }
@@ -165,19 +178,38 @@ public class Player extends Creature {
         Rectangle body = getCollisionBounds(0, 0);
         int overlap = 15;
 
-        // Aplicăm razele asimetrice (LR vs UD) calculate anterior
         switch (lastDirection) {
             case "UP":
-                attackRect.setBounds(body.x + body.width / 2 - SWING_SIZE / 2, body.y - REACH_UD + overlap, SWING_SIZE, REACH_UD);
+                attackRect.setBounds(
+                        body.x + body.width / 2 - SWING_WIDTH_UP / 2, // Centrat pe lățimea specifică UP
+                        body.y - REACH_UP + overlap,
+                        SWING_WIDTH_UP,
+                        REACH_UP
+                );
                 break;
             case "DOWN":
-                attackRect.setBounds(body.x + body.width / 2 - SWING_SIZE / 2, body.y + body.height - overlap, SWING_SIZE, REACH_UD);
+                attackRect.setBounds(
+                        body.x + body.width / 2 - SWING_WIDTH_DOWN / 2, // Centrat pe lățimea specifică DOWN
+                        body.y + body.height - overlap,
+                        SWING_WIDTH_DOWN,
+                        REACH_DOWN
+                );
                 break;
             case "LEFT":
-                attackRect.setBounds(body.x - REACH_LR + overlap, body.y + body.height / 2 - SWING_SIZE / 2, REACH_LR, SWING_SIZE);
+                attackRect.setBounds(
+                        body.x - REACH_SIDE + overlap,
+                        body.y + body.height / 2 - SWING_HEIGHT_SIDE / 2, // Centrat pe înălțimea specifică SIDE
+                        REACH_SIDE,
+                        SWING_HEIGHT_SIDE
+                );
                 break;
             case "RIGHT":
-                attackRect.setBounds(body.x + body.width - overlap, body.y + body.height / 2 - SWING_SIZE / 2, REACH_LR, SWING_SIZE);
+                attackRect.setBounds(
+                        body.x + body.width - overlap,
+                        body.y + body.height / 2 - SWING_HEIGHT_SIDE / 2,
+                        REACH_SIDE,
+                        SWING_HEIGHT_SIDE
+                );
                 break;
         }
 

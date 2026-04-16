@@ -16,12 +16,14 @@ public abstract class Enemy extends Creature {
         lastAIUpdate = System.currentTimeMillis();
     }
 
+    public ObjectCoordinate getCoordinates() {
+        return new ObjectCoordinate(x, y);
+    }
+
     // Inamicii pot avea o bară de viață mică deasupra, opțional
     @Override
     public void Draw(Graphics g) {
 
         super.Draw(g); // Desenează animația
-        //g.setColor(Color.RED);
-        //g.drawRect((int)x + (int)((64.0f - 6)/2), (int)y + 40, 6, 10);
     }
 }

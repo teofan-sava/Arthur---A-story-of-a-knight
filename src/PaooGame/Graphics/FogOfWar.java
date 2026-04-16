@@ -7,7 +7,7 @@ import java.awt.*;
 public class FogOfWar {
     private int[][] fogState;
     private int columns, rows;
-    private int tileWidth = 48; // D
+    private int tileWidth = 48;
     private int tileHeight = 48;
     private int visionRadius = 2;
 
@@ -68,5 +68,17 @@ public class FogOfWar {
                 }
             }
         }
+    }
+
+    public int[][] getFogState() {
+        return fogState;
+    }
+
+    public int getColumns() {
+        return columns;
+    }
+
+    public int getRows() {
+        return rows;
     }
 }

@@ -2,71 +2,119 @@ package PaooGame.Entities;
 
 import PaooGame.Game;
 import PaooGame.Graphics.Assets;
-import PaooGame.LevelManager;
 
 import java.awt.*;
-import java.awt.image.BufferedImage;
 
 public class MenuButton {
     private Game game;
-    private Player player;
     private int x, y, width, height;
     private String actionType;
+    private boolean isPressed = false;
 
-    private Rectangle bounds;
-    private boolean isSteppedOn = false;
-
-    public MenuButton(Game game, Player player, int x, int y, int width, int height, String actionType) {
+    public MenuButton(Game game, int x, int y, int width, int height, String actionType) {
         this.game = game;
-        this.player = player;
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
         this.actionType = actionType;
-
-        this.bounds = new Rectangle(x, y, width, height);
     }
 
     public void Update() {
+        boolean mousePressed = game.getMouseManager().isLeftPressed();
 
-        if (player.getCollisionBounds(0, 0).intersects(bounds)) {
-            isSteppedOn = true;
-            if (game.GetKeyManager().attack || game.GetKeyManager().interact) {
+        if (hoverArea()) {
+            if(mousePressed) {
+                isPressed = true;
+            }
+            else if (isPressed) {
                 triggerAction();
+                isPressed = false;
             }
         } else {
-            isSteppedOn = false;
+            isPressed = false;
         }
     }
 
     private void triggerAction() {
-        if (actionType.equals("START")) {
-            System.out.println("SA INCEAPA AVENTURA!");
-                game.getLevelManager().startTransition(1);
-        } else if (actionType.equals("EXIT")) {
-            System.out.println("VALEA");
-            System.exit(0);
+        switch (actionType) {
+            case "NEW GAME":
+                game.getLevelManager().startTransition(0);
+                break;
+
+            case "LOAD GAME":
+                game.loadProgress();
+                break;
+
+            case "RESUME":
+                game.setCurrentState(Game.GameState.PLAYING);
+                break;
+
+            case "SAVE GAME":
+                game.saveProgress();
+                break;
+
+            case "MAIN MENU":
+                game.setCurrentState(Game.GameState.MENU);
+                break;
+
+            case "SETTINGS":
+                game.setPreviousState(game.getCurrentState()); // Salvăm de unde venim
+                game.setCurrentState(Game.GameState.SETTINGS);
+                break;
+
+            case "SOUND: ON":
+            case "SOUND: OFF":
+                game.toggleSound();
+                this.actionType = game.isMuted() ? "SOUND: OFF" : "SOUND: ON";
+                break;
+
+            case "FULL SCREEN":
+            case "WINDOW MODE":
+                game.toggleFullscreen();
+                this.actionType = game.isFullscreen() ? "WINDOW MODE" : "FULL SCREEN";
+                break;
+
+            case "BACK":
+                game.setCurrentState(game.getPreviousState()); // Ne întoarcem de unde am venit
+                break;
+
+            case "EXIT":
+                System.exit(0);
+                break;
         }
     }
 
     public void Draw(Graphics g) {
 
-        BufferedImage currentImg = actionType.equals("START") ? Assets.btnStart : Assets.btnExit;
-
-        if (currentImg != null) {
-            g.drawImage(currentImg, x, y, width, height, null);
-            if (isSteppedOn) {
-                g.setColor(new Color(255, 255, 255, 60));
-                g.fillRect(x, y, width, height);
-
-            }
+        if (hoverArea()) {
+            g.setColor(new Color(150, 150, 150, 200)); // Gri deschis semi-transparent la hover
+        } else {
+            g.setColor(new Color(80, 80, 80, 200));    // Gri închis în mod normal
         }
-        g.setColor(Color.WHITE);
-        g.drawString("WASD || SAGETI  pentru a-ti folosi picioarele!", 100, 200);
-        g.drawString("SHIFT pentru a-ti folosi picioarele intr-un mod mai intens!", 100, 250);
-        g.drawString("SPACE pentru a ataca", 100, 300);
-        g.drawString("E pentru a interactiona", 100, 350);
+        g.fillRect(x, y, width, height);
 
+        // 2. Desenăm un contur subțire alb
+        g.setColor(Color.WHITE);
+        g.drawRect(x, y, width, height);
+
+        // 3. Desenăm textul (acțiunea) perfect centrat
+        g.setFont(new Font("Arial", Font.BOLD, 22)); // Setăm un font clar
+        FontMetrics fm = g.getFontMetrics();
+        int textWidth = fm.stringWidth(actionType);
+        int textHeight = fm.getAscent();
+
+        // Calcule pentru centrarea textului în mijlocul dreptunghiului
+        int textX = x + (width - textWidth) / 2;
+        int textY = y + (height + textHeight) / 2 - 4; // -4 pentru ajustare optică
+
+        g.drawString(actionType, textX, textY);
+    }
+
+    private boolean hoverArea() {
+        int mX = game.getMouseManager().getMouseX();
+        int mY = game.getMouseManager().getMouseY();
+
+        return mX >= x && mX <= x + width && mY >= y && mY <= y + height;
     }
 }

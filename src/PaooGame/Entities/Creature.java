@@ -161,10 +161,12 @@ public abstract class Creature extends Entity {
         return animations;
     }
 
-    // Opțional: un getter pentru direcție, util dacă vrei să știi în ce parte a murit
     public String getLastDirection() {
         return lastDirection;
     }
-
+    public void setDead(boolean dead) { this.isDead = dead; }
+    public void setCurrentKey(String key) { this.currentKey = key; }
+    public void setAttacking(boolean attacking) { this.isAttacking = attacking; }
+    public void setHurt(boolean hurt) { this.isHurt = hurt; }
 }
 

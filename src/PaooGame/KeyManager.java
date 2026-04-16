@@ -5,7 +5,7 @@ import java.awt.event.KeyListener;
 
 public class KeyManager implements KeyListener {
     private boolean[] keys; // Tablou pentru toate tastele posibile
-    public boolean up, down, left, right, run, attack, interact; // Tastele noastre de interes
+    public boolean up, down, left, right, run, attack, interact, esc; // Tastele noastre de interes
 
     public KeyManager() {
         keys = new boolean[256];
@@ -20,8 +20,8 @@ public class KeyManager implements KeyListener {
         run = keys[KeyEvent.VK_SHIFT];
 
         attack = keys[KeyEvent.VK_SPACE];
-
         interact = keys[KeyEvent.VK_E];
+        esc = keys[KeyEvent.VK_ESCAPE];
     }
 
     @Override

@@ -217,16 +217,17 @@ public class Orc extends Enemy{
 
     private void followPlayer(float diffX, float diffY) {
 
-        dirX = (diffX > 0) ? 1 : -1;
-        dirY = (diffY > 0) ? 1 : -1;
+        dirX = (Math.abs(diffX) > 2) ? ((diffX > 0) ? 1 : -1) : 0;
+        dirY = (Math.abs(diffY) > 2) ? ((diffY > 0) ? 1 : -1) : 0;
 
-        if (Math.abs(diffX) > Math.abs(diffY)) {
+        float absX = Math.abs(diffX);
+        float absY = Math.abs(diffY);
+
+        if (absX > absY + 15) {
             lastDirection = (dirX > 0) ? "RIGHT" : "LEFT";
-            dirY = 0;
         }
-        else {
+        else if (absY > absX + 15) {
             lastDirection = (dirY > 0) ? "DOWN" : "UP";
-            dirX = 0;
         }
     }
 

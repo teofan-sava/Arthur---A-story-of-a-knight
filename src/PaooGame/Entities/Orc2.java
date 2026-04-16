@@ -20,9 +20,14 @@ public class Orc2 extends Orc{
         currentKey = "IDLE_DOWN";
 
         loadAnimations(
-                Assets.orc2Walk, Assets.orc2Run, Assets.orc2Idle,
-                Assets.orc2Attack, Assets.orc2WalkAndAttack,
-                Assets.orc2RunAndAttack, Assets.orc2Hurt, Assets.orc2Die
+                Assets.anims.get("ORC2_WALK"),
+                Assets.anims.get("ORC2_RUN"),
+                Assets.anims.get("ORC2_IDLE"),
+                Assets.anims.get("ORC2_ATTACK"),
+                Assets.anims.get("ORC2_WALK_ATTACK"),
+                Assets.anims.get("ORC2_RUN_ATTACK"),
+                Assets.anims.get("ORC2_HURT"),
+                Assets.anims.get("ORC2_DIE")
         );
     }
 }
