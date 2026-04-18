@@ -1,28 +1,16 @@
 package PaooGame.Graphics;
 
 import java.awt.image.BufferedImage;
+import java.nio.Buffer;
 import java.util.HashMap;
 import java.util.Map;
 
 public class Assets {
     public static final Map<String, BufferedImage[][]> anims = new HashMap<>();
-
-    public static BufferedImage black_wall;
-    public static BufferedImage wallBotLeft, wallBotMid, wallBotRight;
-    public static BufferedImage wallMidLeft, wallMidMid, wallMidRight;
-    public static BufferedImage wallTopLeft, wallTopMid, wallTopRight;
-    public static BufferedImage wallLeft, wallRight;
-    public static BufferedImage wallBackLeft, wallBackMid, wallBackRight;
-    public static BufferedImage wallCornerNW, wallCornerNE, wallCornerSW, wallCornerSE, wallNE, wallNW;
-    public static BufferedImage RoundedCornerWallLeft, RoundedCornerWallLeftUp, RoundedCornerWallRight, RoundedCornerWallRightUp;
-
-    public static BufferedImage openedGate, closedGate, closedSteelGate;
-    public static BufferedImage floor_s, stairs;
-    public static BufferedImage Stairs_CornerSW, Stairs_CornerSE, Stairs_CornerNW, Stairs_CornerNE;
-    public static BufferedImage Stairs_SideUp, Stairs_SideDown, Stairs_SideLeft, Stairs_SideRight;
-
+    public static Map<String, BufferedImage> tiles = new HashMap<>();
+    public static Map<String, BufferedImage> objectsMap= new HashMap<>();
     public static BufferedImage menuBackground;
-    public static BufferedImage unusedWineBarrel, usedWineBarrel, chestClosed, chestOpen, key;
+
 
     public static void Init() {
         loadPlayerAnims();
@@ -68,82 +56,112 @@ public class Assets {
         SpriteSheet walls_floor = new SpriteSheet(ImageLoader.LoadImage("/textures/DungeonTexture/walls_floor.png"), 16, 16);
         SpriteSheet objects = new SpriteSheet(ImageLoader.LoadImage("/textures/DungeonTexture/Objects.png"), 16, 16);
         SpriteSheet other_object = new SpriteSheet(ImageLoader.LoadImage("/textures/TrapsAndObjectsTexture/Other_objects.png"), 16, 16);
+        SpriteSheet supplies_objects = new SpriteSheet(ImageLoader.LoadImage("/textures/TrapsAndObjectsTexture/supplies_objects.png"),16,16);
 
-        floor_s = walls_floor.crop(1, 6);
-        stairs = walls_floor.crop(10, 8);
-        black_wall = walls_floor.crop(1, 1);
+   addTile(tiles,"floor_s", walls_floor, 1, 6);
+        addTile(tiles,"stairs", walls_floor, 10, 8);
 
-        wallBotLeft = walls_floor.crop(0, 4);
-        wallBotMid = walls_floor.crop(1, 4);
-        wallBotRight = walls_floor.crop(2, 4);
-        wallMidLeft = walls_floor.crop(0, 3);
-        wallMidMid = walls_floor.crop(1, 3);
-        wallMidRight = walls_floor.crop(2, 3);
-        wallTopLeft = walls_floor.crop(0, 2);
-        wallTopMid = walls_floor.crop(1, 2);
-        wallTopRight = walls_floor.crop(2, 2);
-        wallLeft = walls_floor.crop(0, 1);
-        wallRight = walls_floor.crop(2, 1);
-        wallBackLeft = walls_floor.crop(0, 0);
-        wallBackMid = walls_floor.crop(1, 0);
-        wallBackRight = walls_floor.crop(2, 0);
 
-        wallCornerNW = walls_floor.crop(3, 0);
-        wallCornerNE = walls_floor.crop(5, 0);
-        wallCornerSW = walls_floor.crop(3, 3);
-        wallCornerSE = walls_floor.crop(5, 3);
-        wallNW = walls_floor.crop(3, 1);
-        wallNE = walls_floor.crop(5, 1);
+        addTile(tiles,"black_wall", walls_floor, 1, 1);
 
-        RoundedCornerWallLeft = walls_floor.crop(6, 2);
-        RoundedCornerWallLeftUp = walls_floor.crop(6, 1);
-        RoundedCornerWallRight = walls_floor.crop(8, 2);
-        RoundedCornerWallRightUp = walls_floor.crop(8, 1);
 
-        Stairs_CornerNW = walls_floor.crop(0, 5);
-        Stairs_CornerNE = walls_floor.crop(2, 5);
-        Stairs_CornerSW = walls_floor.crop(0, 7);
-        Stairs_CornerSE = walls_floor.crop(2, 7);
-        Stairs_SideLeft = walls_floor.crop(0, 6);
-        Stairs_SideUp = walls_floor.crop(1, 5);
-        Stairs_SideRight = walls_floor.crop(2, 6);
-        Stairs_SideDown = walls_floor.crop(1, 7);
+        addTile(tiles,"wallBotLeft", walls_floor, 0, 4);
+        addTile(tiles,"wallBotMid", walls_floor, 1, 4);
+        addTile(tiles,"wallBotRight", walls_floor, 2, 4);
 
-        openedGate = walls_floor.crop(3, 21, 2, 2);
-        closedGate = walls_floor.crop(7, 21, 2, 2);
-        closedSteelGate = walls_floor.crop(5, 21, 2, 2);
 
+        addTile(tiles,"wallMidLeft", walls_floor, 0, 3);
+        addTile(tiles,"wallMidMid", walls_floor, 1, 3);
+        addTile(tiles,"wallMidRight", walls_floor, 2, 3);
+
+
+        addTile(tiles,"wallTopLeft", walls_floor, 0, 2);
+        addTile(tiles,"wallTopMid", walls_floor, 1, 2);
+        addTile(tiles,"wallTopRight", walls_floor, 2, 2);
+
+
+        addTile(tiles,"wallLeft", walls_floor, 0, 1);
+        addTile(tiles,"wallRight", walls_floor, 2, 1);
+        addTile(tiles,"wallBackLeft", walls_floor, 0, 0);
+        addTile(tiles,"wallBackMid", walls_floor, 1, 0);
+        addTile(tiles,"wallBackRight", walls_floor, 2, 0);
+
+
+        addTile(tiles,"wallCornerNW", walls_floor, 3, 0);
+        addTile(tiles,"wallCornerNE", walls_floor, 5, 0);
+        addTile(tiles,"wallCornerSW", walls_floor, 3, 3);
+        addTile(tiles,"wallCornerSE", walls_floor, 5, 3);
+        addTile(tiles,"wallNW", walls_floor, 3, 1);
+        addTile(tiles,"wallNE", walls_floor, 5, 1);
+
+
+        addTile(tiles,"RoundedCornerWallLeft", walls_floor, 6, 2);
+        addTile(tiles,"RoundedCornerWallLeftUp", walls_floor, 6, 1);
+        addTile(tiles,"RoundedCornerWallRight", walls_floor, 8, 2);
+        addTile(tiles,"RoundedCornerWallRightUp", walls_floor, 8, 1);
+
+
+        addTile(tiles,"Stairs_CornerNW", walls_floor, 0, 5);
+        addTile(tiles,"Stairs_CornerNE", walls_floor, 2, 5);
+        addTile(tiles,"Stairs_CornerSW", walls_floor, 0, 7);
+        addTile(tiles,"Stairs_CornerSE", walls_floor, 2, 7);
+        addTile(tiles,"Stairs_SideLeft", walls_floor, 0, 6);
+        addTile(tiles,"Stairs_SideUp", walls_floor, 1, 5);
+        addTile(tiles,"Stairs_SideRight", walls_floor, 2, 6);
+        addTile(tiles,"Stairs_SideDown", walls_floor, 1, 7);
+
+
+        addTile(objectsMap,"closedGate", walls_floor, 7, 21, 2, 2);
+        addTile(objectsMap,"openedGate", walls_floor, 3, 21, 2, 2);
+        addTile(objectsMap,"closedSteelGate", walls_floor, 5, 21, 2, 2);
+
+        addTile(objectsMap,"unusedWineBarrel", other_object, 0, 3, 2, 3);
+        addTile(objectsMap,"usedWineBarrel", other_object, 2, 3, 2, 3);
+
+        addTile(objectsMap,"key", objects, 3, 0);
+        addTile(objectsMap,"chestClosed", objects, 8, 0, 2, 2);
+        addTile(objectsMap,"chestOpen", objects, 10, 0, 2, 2);
+        addTile(objectsMap,"redBanner", other_object,10,3, 2, 3 );
+        addTile(objectsMap,"skull", other_object,7,0, 3, 3 );
+        addTile(objectsMap,"shelfWithSupplies", supplies_objects,3,0, 3, 4 );
+        addTile(objectsMap,"emptyShelf", supplies_objects,0,0, 3, 4 );
+        addTile(objectsMap, "weaponRack", supplies_objects,3,23,3, 3);
+        addTile(objectsMap, "emptyWeaponRack", supplies_objects,0,23,3, 3);
+        tiles.put("drunk", ImageLoader.LoadImage("/textures/Buffs & Debuffs/poison.png"));
         menuBackground = ImageLoader.LoadImage("/textures/BackgroundImageMenu/menu_background.png");
 
-        unusedWineBarrel = other_object.crop(0, 3, 2, 3);
-        usedWineBarrel = other_object.crop(2, 3, 2, 3);
-        key = objects.crop(3, 0);
-        chestClosed = objects.crop(8, 0, 2, 2);
-        chestOpen = objects.crop(10, 0, 2, 2);
     }
 
-    // Încarcă o matrice perfect uniformă
-    private static BufferedImage[][] loadAnim(String path, int rows, int framesPerRow) {
-        SpriteSheet sheet = new SpriteSheet(ImageLoader.LoadImage(path), 64, 64);
-        BufferedImage[][] anim = new BufferedImage[rows][framesPerRow];
-        for (int r = 0; r < rows; r++) {
-            for (int f = 0; f < framesPerRow; f++) {
-                anim[r][f] = sheet.crop(f, r);
-            }
-        }
-        return anim;
+    private static void addTile(Map<String, BufferedImage> map,String name, SpriteSheet sheet, int x, int y) {
+        map.put(name, sheet.crop(x, y));
     }
 
-    // Încarcă o matrice unde rândurile au număr diferit de cadre (ex: IDLE la jucător)
-    private static BufferedImage[][] loadCustomAnim(String path, int[] framesPerRow) {
-        SpriteSheet sheet = new SpriteSheet(ImageLoader.LoadImage(path), 64, 64);
-        BufferedImage[][] anim = new BufferedImage[framesPerRow.length][];
-        for (int r = 0; r < framesPerRow.length; r++) {
-            anim[r] = new BufferedImage[framesPerRow[r]];
-            for (int f = 0; f < framesPerRow[r]; f++) {
-                anim[r][f] = sheet.crop(f, r);
-            }
-        }
-        return anim;
+    private static void addTile(Map<String, BufferedImage> map, String name, SpriteSheet sheet, int x, int y, int w, int h) {
+        map.put(name, sheet.crop(x, y, w, h));
     }
-}
+        // Încarcă o matrice perfect uniformă
+        private static BufferedImage[][] loadAnim (String path,int rows, int framesPerRow){
+            SpriteSheet sheet = new SpriteSheet(ImageLoader.LoadImage(path), 64, 64);
+            BufferedImage[][] anim = new BufferedImage[rows][framesPerRow];
+            for (int r = 0; r < rows; r++) {
+                for (int f = 0; f < framesPerRow; f++) {
+                    anim[r][f] = sheet.crop(f, r);
+                }
+            }
+            return anim;
+        }
+
+        // Încarcă o matrice unde rândurile au număr diferit de cadre (ex: IDLE la jucător)
+        private static BufferedImage[][] loadCustomAnim (String path,int[] framesPerRow){
+            SpriteSheet sheet = new SpriteSheet(ImageLoader.LoadImage(path), 64, 64);
+            BufferedImage[][] anim = new BufferedImage[framesPerRow.length][];
+            for (int r = 0; r < framesPerRow.length; r++) {
+                anim[r] = new BufferedImage[framesPerRow[r]];
+                for (int f = 0; f < framesPerRow[r]; f++) {
+                    anim[r][f] = sheet.crop(f, r);
+                }
+            }
+            return anim;
+        }
+    }
+

@@ -1,8 +1,10 @@
 package PaooGame;
 
+
 import PaooGame.Entities.*;
 import PaooGame.Entities.Objects.InteractableObjects.Chest;
 import PaooGame.Entities.Objects.InteractableObjects.Gate;
+import PaooGame.Entities.Objects.InteractableObjects.StaticObjects;
 import PaooGame.Entities.Objects.InteractableObjects.WineBarrel;
 import PaooGame.GameWindow.GameWindow;
 import PaooGame.Graphics.Assets;
@@ -12,6 +14,7 @@ import PaooGame.MouseManager;
 
 import java.awt.*;
 import java.awt.image.BufferStrategy;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Properties;
 
@@ -37,7 +40,7 @@ public class Game implements Runnable {
     private ArrayList<WineBarrel> wine = new ArrayList<>();
     private Camera camera;
     private FogOfWar fogOfWar;
-
+    private ArrayList<StaticObjects> objs = new ArrayList<>();
     public enum GameState{
         MENU,
         PLAYING,
@@ -58,6 +61,11 @@ public class Game implements Runnable {
     private MenuButton btnBack;
     // Butoanele din Settings
     private MenuButton btnToggleSound, btnToggleFS;
+
+    private long startTime;
+    private long pauseStart;
+
+
 
     public Game(String title, int width, int height) {
         // Obiectul GameWindow este creat initial, dar fereastra e construita in InitGame()
@@ -103,7 +111,7 @@ public class Game implements Runnable {
         maps = new Map[1];
         maps[0] = new Map("/Maps/Level1.json");
         currentMap = maps[0];
-
+        addStaticObjects();
         // Inițializare Manageri și Entități
         levelManager = new LevelManager(this);
         player = new Player(this, 445, 285);
@@ -115,6 +123,7 @@ public class Game implements Runnable {
         backgroundMusic.load("/audio/soundtrack.wav");
         backgroundMusic.loop();
         initUI();
+        startTime = System.currentTimeMillis();
     }
 
     public boolean isLocationOccupied(Rectangle newBounds) {
@@ -143,6 +152,7 @@ public class Game implements Runnable {
         long lastTime = System.nanoTime();
 
         while (runState) {
+
             now = System.nanoTime();
             delta += (now - lastTime) / timePerTick;
             lastTime = now;
@@ -184,7 +194,18 @@ public class Game implements Runnable {
             }
         }
     }
-
+    public long getElapsedTime() {
+        if (currentState == GameState.PAUSE) {
+            // Dacă e pauză, returnăm timpul scurs până la momentul apăsării pauzei
+            return pauseStart - startTime;
+        }
+        // Dacă suntem în meniu (înainte de start), returnăm 0
+        if (currentState == GameState.MENU) {
+            return 0;
+        }
+        // Altfel, timpul real minus timpul de start ajustat
+        return System.currentTimeMillis() - startTime;
+    }
     private void Update() {
         keyManager.Update();
 
@@ -195,9 +216,9 @@ public class Game implements Runnable {
         if (keyManager.esc) {
             if (!escPressedLastFrame) {
                 if (currentState == GameState.PLAYING) {
-                    currentState = GameState.PAUSE;
+                    pauseGame(); // Apelăm metoda centralizată
                 } else if (currentState == GameState.PAUSE) {
-                    currentState = GameState.PLAYING;
+                    resumeGame(); // Apelăm metoda centralizată
                 }
             }
             escPressedLastFrame = true;
@@ -243,7 +264,19 @@ public class Game implements Runnable {
                 break;
         }
     }
-
+    public void pauseGame() {
+        if (currentState == GameState.PLAYING) {
+            pauseStart = System.currentTimeMillis();
+            currentState = GameState.PAUSE;
+        }
+    }
+    public void resumeGame() {
+        if (currentState == GameState.PAUSE) {
+            long pauseDuration = System.currentTimeMillis() - pauseStart;
+            startTime += pauseDuration;
+            currentState = GameState.PLAYING;
+        }
+    }
     private void goToMenu() {
         setCurrentState(GameState.MENU);
         setCurrentMap(maps[0]);
@@ -278,16 +311,30 @@ public class Game implements Runnable {
                 currentMap.DrawLayer(g, 0, null, camera);
                 currentMap.DrawLayer(g, 1, null, camera);
             }
+            g.drawImage(Assets.objectsMap.get("closedSteelGate"), 144,96, 96,96 , null);
+            ArrayList<Entity> renderList = new ArrayList<>();
+            renderList.addAll(objs);
             if (gate != null) gate.Draw(g);
-            if (chest != null) chest.Draw(g);
-            g.drawImage(Assets.closedSteelGate, 144, 96, 96, 96, null);
-            if (entityManager != null) entityManager.Draw(g);
+            if (chest != null) renderList.add(chest);
+            if (wine != null) renderList.addAll(wine);
+            if (entityManager != null) renderList.addAll(entityManager.getEnemies());
+            if(player != null) renderList.add(player);
+
+            renderList.sort((e1, e2) -> {
+                float y1 = e1.getY() + e1.getHeight();
+                float y2 = e2.getY() + e2.getHeight();
+                return Float.compare(y1, y2);
+            });
+
+            for (Entity e : renderList) {
+                e.Draw(g);
+            }
+
+
             if (currentMap != null && currentMap.getLayerCount() == 3) {
                 currentMap.DrawLayer(g, 2, player, camera);
             }
-            if (wine != null) {
-                for (WineBarrel i : wine) i.Draw(g);
-            }
+            g.drawImage(Assets.objectsMap.get("skull"), 2125,1050, 48*2,64*2 , null);
             if (fogOfWar != null) fogOfWar.Draw(g, camera);
 
             // Resetează transformările camerei pentru a desena UI pe ecran fix
@@ -332,77 +379,129 @@ public class Game implements Runnable {
         bs.show();
         g.dispose();
     }
+    public void addStaticObjects()
+    {
+        objs.add(createStaticObject(2720, 192, 32*3, 48*3, Assets.objectsMap.get("redBanner")));
+        objs.add(createStaticObject(2950, 192, 32*3, 48*3, Assets.objectsMap.get("redBanner")));
+        objs.add(createStaticObject(1200-96, 3025, 48*2, 64*2, Assets.objectsMap.get("shelfWithSupplies")));
+        objs.add(createStaticObject(1200, 3025, 48*2, 64*2, Assets.objectsMap.get("shelfWithSupplies")));
+        objs.add(createStaticObject(1200+96, 3025, 48*2, 64*2, Assets.objectsMap.get("shelfWithSupplies")));
+        objs.add(createStaticObject(1200+2*96, 3025, 48*2, 64*2, Assets.objectsMap.get("shelfWithSupplies")));
+        objs.add(createStaticObject(1200+3*96, 3025, 48*2, 64*2, Assets.objectsMap.get("emptyShelf")));
+        objs.add(createStaticObject(2225+96, 3025, 48*2, 64*2, Assets.objectsMap.get("weaponRack")));
+        objs.add(createStaticObject(2225+2*96, 3025, 48*2, 64*2, Assets.objectsMap.get("weaponRack")));
+        objs.add(createStaticObject(2225+3*96, 3025, 48*2, 64*2, Assets.objectsMap.get("weaponRack")));
+        objs.add(createStaticObject(2225, 3025, 48*2, 64*2, Assets.objectsMap.get("emptyWeaponRack")));
+    }
+    public StaticObjects createStaticObject(int x, int y, int w, int h,BufferedImage image)
+    {
 
+        return new StaticObjects(null, x,y,w,h, image);
+    }
     public void saveProgress() {
         SaveManager.save(
                 player.getX(),
                 player.getY(),
                 player.getHealth(),
+                player.getScore(),
+                getElapsedTime(),
+                player.isDrunk(),
+                player.getDrunkTimer(),
+                player.isHasKey(),
                 levelManager.getCurrentLevelIndex(),
                 entityManager.getEnemies(),
-                getFogOfWar()
+                getFogOfWar(),
+                gate,
+                chest,
+                wine
         );
     }
 
     public void loadProgress() {
         Properties props = SaveManager.load();
-        if (props == null) return;
+        if (props == null) {
+            System.out.println("Nu s-a găsit niciun fișier de salvare.");
+            return;
+        }
 
-        // Restaurăm Jucătorul și Nivelul
+        // 1. Load Level
         int level = Integer.parseInt(props.getProperty("currentLevel"));
-        levelManager.loadLevelDirect(level); // Încarcă harta
+        levelManager.loadLevelDirect(level);
 
+        // 2. Player Data
         player.setX(Float.parseFloat(props.getProperty("playerX")));
         player.setY(Float.parseFloat(props.getProperty("playerY")));
-        int health = (Integer.parseInt(props.getProperty("playerHealth")));
-        player.setHealth(health);
+        player.setHealth(Integer.parseInt(props.getProperty("playerHealth")));
+        player.setScore(Integer.parseInt(props.getProperty("playerScore")));
+        player.setDrunk(Boolean.parseBoolean(props.getProperty("playerIsDrunk")));
+        player.setHasKey(Boolean.parseBoolean(props.getProperty("playerHasKey")));
+        player.setHasKey(Boolean.parseBoolean(props.getProperty("playerHasKey")));
 
-        player.setAttacking(false);
-        player.setHurt(false);
 
-        if (health > 0) {
-            player.setDead(false);
-            player.setCurrentKey("IDLE_DOWN");
+        int savedDrunkTimer = Integer.parseInt(props.getProperty("playerDrunkTimer"));
+        if (savedDrunkTimer > 0) {
+            player.setDrunk(false);
+            player.startDrunk(savedDrunkTimer);
         } else {
-            player.setDead(true);
-            player.setCurrentKey("DIE_DOWN");
-            if(player.getAnimations().containsKey("DIE_DOWN")) {
-                player.getAnimations().get("DIE_DOWN").Reset();
-            }
+            player.setDrunk(false);
+            player.setDrunkTimer(0);
+        }
+        // 3. Timer
+        long savedElapsed = Long.parseLong(props.getProperty("elapsedTime"));
+        this.startTime = System.currentTimeMillis() - savedElapsed;
+
+        // 4. Chest
+        if (props.containsKey("chest_x")) {
+            int cx = (int) Float.parseFloat(props.getProperty("chest_x"));
+            int cy = (int) Float.parseFloat(props.getProperty("chest_y"));
+            int chestState = Integer.parseInt(props.getProperty("chest_open"));
+
+            chest = new Chest(this, cx, cy);
+            chest.setState(chestState);
         }
 
-        // Restaurăm starea ceții
-        FogOfWar loadedFog = new FogOfWar(currentMap.getWidthInPixels() / 48, currentMap.getHeightInPixels() / 48);
-        String fogData = props.getProperty("fogData");
-        if (fogData != null && !fogData.isEmpty()) {
-            int[][] state = loadedFog.getFogState();
-            int index = 0;
-            for (int y = 0; y < loadedFog.getRows(); y++) {
-                for (int x = 0; x < loadedFog.getColumns(); x++) {
-                    if (index < fogData.length()) {
-                        // Extragem caracterul ('0', '1' sau '2') și îl transformăm în int
-                        state[x][y] = fogData.charAt(index) - '0';
-                        index++;
-                    }
-                }
-            }
+        // 5. Gate
+        if (gate != null && props.containsKey("gate_open")) {
+            boolean gateOpen = Boolean.parseBoolean(props.getProperty("gate_open"));
+            gate.setOpen(gateOpen);
         }
-        // Setăm ceața în joc
-        setFogOfWar(loadedFog);
 
-        // Restaurăm Inamicii
-        entityManager.getEnemies().clear(); // Ștergem inamicii generați automat de hartă
+        // 6. WineBarrel
+        this.wine.clear();
+        int wineCount = Integer.parseInt(props.getProperty("wineCount"));
+        for (int i = 0; i < wineCount; i++) {
+            int wx = (int) Float.parseFloat(props.getProperty("wine_" + i + "_x"));
+            int wy = (int) Float.parseFloat(props.getProperty("wine_" + i + "_y"));
+            WineBarrel wb = new WineBarrel(this, wx, wy);
+            wb.setState(Integer.parseInt(props.getProperty("wine_" + i + "_state")));
+            this.wine.add(wb);
+        }
+
+        // 7. Enemies
+        entityManager.getEnemies().clear();
         int enemyCount = Integer.parseInt(props.getProperty("enemyCount"));
-
         for (int i = 0; i < enemyCount; i++) {
             float ex = Float.parseFloat(props.getProperty("enemy_" + i + "_x"));
             float ey = Float.parseFloat(props.getProperty("enemy_" + i + "_y"));
             String type = props.getProperty("enemy_" + i + "_type");
-
-            // Folosim Factory-ul nostru pentru a crea inamicul la locul salvat
             EnemyType eType = type.equals("ORC1") ? EnemyType.ORC_WARRIOR : EnemyType.ORC_BRUTE;
             Enemy newEnemy = EnemyFactory.createEnemy(eType, this, ex, ey);
             entityManager.addEnemy(newEnemy);
+        }
+
+        // 8. Fog of War
+        String fogData = props.getProperty("fogData");
+        if (fogData != null && fogOfWar != null) {
+            int[][] state = fogOfWar.getFogState();
+            int index = 0;
+            for (int y = 0; y < fogOfWar.getRows(); y++) {
+                for (int x = 0; x < fogOfWar.getColumns(); x++) {
+                    if (index < fogData.length()) {
+                        state[x][y] = Character.getNumericValue(fogData.charAt(index));
+                        index++;
+                    }
+                }
+            }
         }
 
         setCurrentState(GameState.PLAYING);
@@ -515,4 +614,13 @@ public class Game implements Runnable {
         return mouseManager;
     }
 
+    public void setStartTime(long startTime) {
+        this.startTime = startTime;
+    }
+    public Gate getGate() { return gate; }
+    public Chest getChest() { return chest; }
+    public ArrayList<WineBarrel> getWine() { return wine; }
+    public ArrayList<StaticObjects> getStaticObjects() {
+        return objs;
+    }
 }

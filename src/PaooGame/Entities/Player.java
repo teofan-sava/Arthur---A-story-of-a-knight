@@ -4,6 +4,9 @@ import PaooGame.Game;
 import PaooGame.Graphics.Animation;
 import PaooGame.Graphics.Assets;
 
+import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+
 import java.awt.*;
 
 public class Player extends Creature {
@@ -26,8 +29,11 @@ public class Player extends Creature {
     private final long invincibilityCooldown = 1000; // 1 secundă invincibilitate după ce ia damage
 
     private boolean hasDealtDamage = false; // Flag pentru a preveni multi-hit
-    public boolean hasKey = false;
 
+    private int drunkTimer = 0;
+    private boolean isDrunk = false;
+    public boolean hasKey = false;
+    private int score = 0;
 
     public Player(Game game, float x, float y) {
 
@@ -84,6 +90,14 @@ public class Player extends Creature {
         updateAnimationState(baseState);
 
         animations.get(currentKey).Update();
+
+
+        if (drunkTimer > 0) {
+            drunkTimer--;
+            if (drunkTimer == 0) {
+                setDrunkness();
+            }
+        }
     }
 
     private void checkEnemyContact() {
@@ -216,7 +230,13 @@ public class Player extends Creature {
         // Verificăm coliziunea cu inamicii
         for (Enemy e : game.getEntityManager().getEnemies()) {
             if (attackRect.intersects(e.getCollisionBounds(0, 0))) {
+                boolean wasDeadBefore = e.isDead();
+
                 e.TakeDamage(this.attackDamage);
+
+                if (!wasDeadBefore && e.isDead()) {
+                    addScore(e.getScoreValue()); //
+                }
                 hasDealtDamage = true; // „Încuiem” atacul până la următoarea apăsare de SPACE
                 break; // Oprim bucla dacă vrem să lovim un singur inamic per swing
             }
@@ -235,26 +255,140 @@ public class Player extends Creature {
         }
     }
 
+    public void addScore(int value) {
+        score += value;
+    }
+
+
+    public void startDrunk(int ticks) {
+        if (!isDrunk) {
+            runSpeed = -runSpeed;
+            walkSpeed = -walkSpeed;
+            isDrunk = !isDrunk;
+        }
+        drunkTimer = ticks;
+    }
+
     public void setDrunkness() {
+
         runSpeed = -runSpeed;
         walkSpeed = -walkSpeed;
+        isDrunk = !isDrunk;
     }
+
+
+    private void renderDrunkEffect(Graphics g, int x, int y, int size) {
+
+        float maxTicks = 600.0f;
+
+        float progress = drunkTimer / maxTicks;
+        int lineX = x + (int) (size * progress);
+
+        g.setColor(new Color(255, 255, 255, 200));
+        g.drawLine(lineX, y, lineX, y + size);
+
+        g.setColor(new Color(0, 0, 0, 100));
+        g.fillRect(lineX, y, (x + size) - lineX, size);
+    }
+
+    private void drawShadowedString(Graphics g, String text, int x, int y, Color textColor) {
+        g.setColor(Color.BLACK);
+        g.drawString(text, x + 2, y + 2);
+        g.setColor(textColor);
+        g.drawString(text, x, y);
+    }
+
 
     public void drawHUD(Graphics g) {
-        int hudX = 20, hudY = 20, hudWidth = 150, hudHeight = 20;
+        Graphics2D g2d = (Graphics2D) g;
+        g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+        int hudX = 20, hudY = 20;
+
+
+        int panelWidth = 200;
+        int panelHeight = 150;
+
+        //
+        g.setColor(new Color(0, 0, 0, 160));
+        g.fillRoundRect(hudX - 10, hudY - 10, panelWidth, panelHeight, 15, 15);
+
+        g.setColor(new Color(255, 255, 255, 80));
+        g.drawRoundRect(hudX - 10, hudY - 10, panelWidth, panelHeight, 15, 15);
+
+
+        int bw = 160, bh = 18;
         float healthRatio = (float) health / maxHealth;
 
-        // Fundal roșu-închis
-        g.setColor(new Color(100, 0, 0));
-        g.fillRect(hudX, hudY, hudWidth, hudHeight);
-
-        // Viața (verde)
-        g.setColor(new Color(0, 100, 0));
-        g.fillRect(hudX, hudY, (int) (hudWidth * healthRatio), hudHeight);
-
-        // Contur alb și text
+        g.setColor(new Color(60, 0, 0));
+        g.fillRect(hudX, hudY, bw, bh);
+        g.setColor(new Color(0, 200, 50));
+        g.fillRect(hudX, hudY, (int) (bw * healthRatio), bh);
         g.setColor(Color.WHITE);
-        g.drawRect(hudX, hudY, hudWidth, hudHeight);
-        g.drawString("LIFE: " + health + " / " + maxHealth, hudX + 5, hudY + 15);
+        g.drawRect(hudX, hudY, bw, bh);
+
+
+        g.setFont(new Font("Arial", Font.BOLD, 11));
+        g.drawString(health + " / " + maxHealth, hudX + bw / 2 - 20, hudY + 13);
+
+
+        g.setFont(new Font("Arial", Font.BOLD, 16));
+
+
+        drawShadowedString(g, "SCORE: " + score, hudX, hudY + 45, new Color(255, 255, 255));
+
+
+        long elapsed = game.getElapsedTime();
+        long seconds = (elapsed / 1000) % 60;
+        long minutes = (elapsed / 1000) / 60;
+        String timeText = String.format("%02d:%02d", minutes, seconds);
+        drawShadowedString(g, "TIME: " + timeText, hudX, hudY + 70, Color.WHITE);
+
+
+        ArrayList<BufferedImage> buffs = new ArrayList<>();
+        if (hasKey) buffs.add(Assets.objectsMap.get("key"));
+        if (isDrunk) buffs.add(Assets.objectsMap.get("drunk"));
+
+        int currentIconX = hudX;
+        int iconSize = 32;
+        int iconY = hudY + 85;
+
+        for (BufferedImage icon : buffs) {
+
+            g.setColor(new Color(255, 255, 255, 30));
+            g.fillOval(currentIconX, iconY, iconSize, iconSize);
+
+            g.drawImage(icon, currentIconX, iconY, iconSize, iconSize, null);
+
+            if (isDrunk && icon == Assets.tiles.get("drunk")) {
+                renderDrunkEffect(g, currentIconX, iconY, iconSize);
+            }
+            currentIconX += iconSize + 10;
+        }
     }
+
+    public boolean isHasKey() {
+        return hasKey;
+    }
+
+    public int getScore() {
+        return score;
+    }
+
+    public boolean isDrunk() {
+        return isDrunk;
+    }
+
+    public void setScore(int score) {
+        this.score = score;
+    }
+    public void setDrunk(boolean isDrunk){
+        this.isDrunk = isDrunk;
+    }
+    public void setHasKey(boolean hasKey){
+        this.hasKey = hasKey;
+
+    }
+    public int getDrunkTimer() { return drunkTimer; }
+    public void setDrunkTimer(int ticks) { this.drunkTimer = ticks; }
 }

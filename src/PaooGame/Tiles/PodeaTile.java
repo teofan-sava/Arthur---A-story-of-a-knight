@@ -2,11 +2,13 @@ package PaooGame.Tiles;
 
 import PaooGame.Graphics.Assets;
 
+import java.awt.image.BufferedImage;
+
 
 public class PodeaTile extends Tile
 {
-    public PodeaTile(int id)
+    public PodeaTile(BufferedImage texture, int id)
     {
-        super(Assets.floor_s, id);
+        super(texture, id);
     }
 }

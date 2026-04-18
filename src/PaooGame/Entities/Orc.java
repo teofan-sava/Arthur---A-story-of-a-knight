@@ -19,7 +19,7 @@ public class Orc extends Enemy{
     public Orc(Game game, float x, float y, int health, int damage) {
         super(game, x, y, 64, 64, health, damage);
         this.random = new Random();
-
+        this.scoreValue = 50;
         this.patrolSpeed = 0.6f;
         this.chaseSpeed = 1.0f;
     }
@@ -51,7 +51,7 @@ public class Orc extends Enemy{
     public void Update() {
         // Verificări prioritare (Moarte/Rănire)
         if (isDead) { handleDeath(); return; }
-        if (isHurt) handleHurt();
+        if (isHurt) {handleHurt(); return;}
 
         // Calcul distanță către țintă
         Player target = game.getEntityManager().getPlayer();

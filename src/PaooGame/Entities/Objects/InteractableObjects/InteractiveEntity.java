@@ -1,28 +1,27 @@
 package PaooGame.Entities.Objects.InteractableObjects;
 
+import PaooGame.Entities.Entity;
 import PaooGame.Entities.Player;
 import PaooGame.Game;
 
 import java.awt.*;
 
-public abstract class InteractiveEntity {
+public abstract class InteractiveEntity extends Entity {
 
-    protected Game game;
-    protected int x, y, width, height;
     protected Rectangle interactBounds;
     protected boolean isPlayerNear = false;
     private boolean eWasPressed = false;
 
 
     public InteractiveEntity(Game game, int x, int y, int width, int height, int interactRadius) {
-        this.game = game;
-        this.x = x;
-        this.y = y;
-        this.width = width;
-        this.height = height;
+        super(game, x,y,width,height);
         this.interactBounds = new Rectangle(x - interactRadius, y - interactRadius, width + interactRadius * 2, height + interactRadius * 2);
     }
 
+
+    public Rectangle getCollisionBounds() {
+        return new Rectangle((int) x, (int) y, width, height);
+    }
     public void Update() {
         Player p = game.getPlayer();
         if (p == null) return;
@@ -40,7 +39,6 @@ public abstract class InteractiveEntity {
             eWasPressed = false;
         }
     }
-
 
     protected abstract void onInteract(Player p);
     public abstract void Draw(Graphics g);

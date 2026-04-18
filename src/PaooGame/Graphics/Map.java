@@ -53,7 +53,7 @@ public class Map {
                     Tile t = Tile.tiles[tileId - 1];
                     if (t != null) {
 
-                        if (layerIndex == 2 && player != null) {
+                        if (layerIndex == 2 && player != null ) {
 
                             float tileCenterX = (x * Tile.TILE_WIDTH) + (Tile.TILE_WIDTH / 2.0f);
                             float tileCenterY = (y * Tile.TILE_HEIGHT) + (Tile.TILE_HEIGHT / 2.0f);
