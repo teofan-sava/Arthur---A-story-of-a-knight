@@ -1,5 +1,7 @@
 package PaooGame.Entities;
 
+import PaooGame.Entities.Objects.InteractableObjects.StaticObjects;
+import PaooGame.Entities.Objects.InteractableObjects.WineBarrel;
 import PaooGame.Game;
 import PaooGame.Graphics.Animation;
 import PaooGame.Tiles.Tile;
@@ -11,7 +13,7 @@ public abstract class Creature extends Entity {
     // Statistici de bază
     protected float speed;
     protected int attackDamage;
-
+    protected int health, maxHealth;
     // Stări comune
     protected boolean isHurt = false;
     protected boolean isDead = false;
@@ -25,11 +27,12 @@ public abstract class Creature extends Entity {
     protected Rectangle attackRect;
 
     public Creature(Game game, float x, float y, int width, int height, int health, int attackDamage) {
-        super(game, x, y, width, height, health);
+        super(game, x, y, width, height);
 
-        this.maxHealth = health; // Salvăm viața maximă
+
         this.attackDamage = attackDamage; // Setăm puterea de atac
-
+        this.health = health;
+        this.maxHealth = health;
         this.attackRect = new Rectangle();
         animations = new HashMap<>();
     }
@@ -52,6 +55,7 @@ public abstract class Creature extends Entity {
             health = 0;
             isDead = true;
             animations.get("DIE_" + lastDirection).Reset(); //
+
         }
     }
 
@@ -128,21 +132,42 @@ public abstract class Creature extends Entity {
     }
 
     private boolean isSolid(float px, float py) {
-
-        //aflam pe ce pixeli ai tile-ului se afla personajul pentru a sti daca partea respectiva este solida sau nu
         int tileX = (int)(px / Tile.TILE_WIDTH);
         int tileY = (int)(py / Tile.TILE_HEIGHT);
-
         float relX = px - (tileX * Tile.TILE_WIDTH);
         float relY = py - (tileY * Tile.TILE_HEIGHT);
 
         int numLayers = game.getMap().getLayerCount() - 1;
-
         for (int i = 0; i < numLayers; i++) {
             Tile t = game.getMap().GetTile((int)px, (int)py, i);
-
             if (t != null && t.IsSolidAt(relX, relY)) {
                 return true;
+            }
+        }
+
+
+        if (game.getChest() != null && game.getChest().getCollisionBounds().contains(px, py)) {
+            return true;
+        }
+
+
+        if (game.getGate() != null && !game.getGate().getIsOpen() && game.getGate().getCollisionBounds().contains(px, py)) {
+            return true;
+        }
+
+
+        if (game.getWine() != null) {
+            for (WineBarrel barrel : game.getWine()) {
+                if (barrel.getCollisionBounds().contains(px, py)) {
+                    return true;
+                }
+            }
+        }
+        if (game.getStaticObjects() != null) {
+            for (StaticObjects obj : game.getStaticObjects()) {
+                if (obj.getCollisionBounds().contains(px, py)) {
+                    return true;
+                }
             }
         }
 
@@ -168,5 +193,8 @@ public abstract class Creature extends Entity {
     public void setCurrentKey(String key) { this.currentKey = key; }
     public void setAttacking(boolean attacking) { this.isAttacking = attacking; }
     public void setHurt(boolean hurt) { this.isHurt = hurt; }
+    public int getHealth(){ return health;}
+    public int getMaxHealth(){ return  maxHealth;}
+    public void setHealth(int health){ this.health = health;}
 }
 

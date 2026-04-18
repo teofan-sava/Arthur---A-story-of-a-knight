@@ -8,20 +8,13 @@ import java.awt.image.BufferedImage;
 
 public class Gate extends InteractiveEntity {
     private boolean isOpen = false;
-    private boolean isSteel;
 
     public Gate(Game game, int x, int y) {
         super(game, x, y, 96, 96, 20);
     }
-    public Gate(Game game, int x, int y, boolean isSteel) {
-        super(game, x, y, 96, 96, 20);
-        this.isSteel = isSteel;
-    }
+
     @Override
     protected void onInteract(Player p) {
-        if(isSteel)
-            return;
-        else
         if (!isOpen) {
             if (p.hasKey) {
                 isOpen = true;
@@ -35,31 +28,31 @@ public class Gate extends InteractiveEntity {
             }
         }
     }
-
     @Override
     public void Draw(Graphics g) {
 
         BufferedImage gateImg;
         String mesaj = "";
-
-        if (isSteel)
-            gateImg = Assets.closedSteelGate;
-        else
-            gateImg = isOpen ? Assets.openedGate : Assets.closedGate;
+        gateImg = isOpen ? Assets.objectsMap.get("openedGate") : Assets.objectsMap.get("closedGate");
 
         if (gateImg != null) {
-            g.drawImage(gateImg, x, y, width, height, null);
+            g.drawImage(gateImg, (int) x, (int) y, width, height, null);
         }
-        if (isPlayerNear && !isOpen && !isSteel) {
+        if (isPlayerNear && !isOpen) {
             if (game.getPlayer().hasKey)
                 mesaj = "[E] Open the gate";
 
             g.setColor(Color.BLACK);
-            g.drawString(mesaj, x - 20, y - 10);
+            g.drawString(mesaj, (int) x - 20, (int) y - 10);
             g.setColor(Color.WHITE);
-            g.drawString(mesaj, x - 21, y - 11);
+            g.drawString(mesaj, (int) x - 21, (int) y - 11);
         }
         g.setColor(Color.RED);
         g.drawRect(interactBounds.x, interactBounds.y, interactBounds.width, interactBounds.height);
     }
+
+
+
+    public boolean getIsOpen(){return isOpen;}
+    public void setOpen(boolean open) { this.isOpen= open; }
 }

@@ -26,24 +26,38 @@ public class Chest extends InteractiveEntity {
     }
 
     @Override
+    public Rectangle getCollisionBounds() {
+        return new Rectangle((int) x+10, (int) y+10,  width-20, height-20);
+    }
+
+    @Override
     public void Draw(Graphics g) {
-        BufferedImage chestImg = (state == 0) ? Assets.chestClosed : Assets.chestOpen;
+        BufferedImage chestImg = (state == 0) ? Assets.objectsMap.get("chestClosed") : Assets.objectsMap.get("chestOpen");
         if (chestImg != null) {
-            g.drawImage(chestImg, x, y, width, height, null);
+            g.drawImage(chestImg, (int) x, (int) y, width, height, null);
         }
 
-        if (state == 1 && Assets.key != null) {
-            g.drawImage(Assets.key, x + 8, y - 7, 32, 32, null);
+        if (state == 1 && Assets.objectsMap.get("key") != null) {
+            g.drawImage(Assets.objectsMap.get("key"), (int) x + 8, (int) y - 7, 32, 32, null);
         }
 
         if (isPlayerNear && state < 2) {
             String mesaj = (state == 0) ? "[E] Open" : "[E] take the key";
             g.setColor(Color.BLACK);
-            g.drawString(mesaj, x - 3, y - 10);
+            g.drawString(mesaj, (int) x - 3, (int) y - 10);
             g.setColor(Color.WHITE);
-            g.drawString(mesaj, x - 5, y - 11);
+            g.drawString(mesaj, (int) x - 5, (int) y - 11);
         }
+
+        Rectangle cb = getCollisionBounds();
+        g.setColor(Color.GREEN);
+        g.drawRect(cb.x, cb.y, cb.width, cb.height);
+
         g.setColor(Color.RED);
         g.drawRect(interactBounds.x, interactBounds.y, interactBounds.width, interactBounds.height);
     }
+
+    public int getState(){return state;}
+    public void setState(int state) { this.state = state; }
+
 }

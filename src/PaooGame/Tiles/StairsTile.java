@@ -2,10 +2,11 @@ package PaooGame.Tiles;
 import PaooGame.Graphics.Assets;
 
 import java.awt.*;
+import java.awt.image.BufferedImage;
 
 public class StairsTile extends Tile {
-    public StairsTile(int id) {
-        super(Assets.stairs, id);
+    public StairsTile(BufferedImage texture, int id) {
+        super(texture, id);
     }
 
     @Override

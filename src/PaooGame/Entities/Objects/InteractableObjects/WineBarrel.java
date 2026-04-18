@@ -20,45 +20,38 @@ public class WineBarrel extends InteractiveEntity {
         if (state == 0 && player.getHealth() < player.getMaxHealth()) {
             state = 1;
             System.out.println("You have drunk the wine");
-            int newHp = player.getHealth() + 1;
-            player.setHealth(newHp);
-            player.setDrunkness();
-            Timer timer = new Timer();
-            TimerTask task = new TimerTask(){
-                int seconds = 10;
-                @Override
-                public void run() {
-                    if( seconds > 0)
-                    {
-                        System.out.println("Timp rămas: " + seconds + " secunde.");
-                        seconds--;
-                    }
-                    else
-                    {
-                        player.setDrunkness();
-                        timer.cancel();
-                    }
-                }
-            };
-            timer.schedule(task, 0, 1000);
+            player.setHealth(player.getHealth()+1);
+            player.startDrunk(600);
         }
+    }
+    @Override
+    public Rectangle getCollisionBounds() {
+        return new Rectangle((int) x, (int) y + height / 2, width, height / 2);
     }
 
     @Override
     public void Draw(Graphics g) {
-        BufferedImage wineBarrelImg = (state == 0) ? Assets.unusedWineBarrel : Assets.usedWineBarrel;
+        BufferedImage wineBarrelImg = (state == 0) ? Assets.objectsMap.get("unusedWineBarrel") : Assets.objectsMap.get("usedWineBarrel");
         if (wineBarrelImg != null) {
-            g.drawImage(wineBarrelImg, x, y, width, height, null);
+            g.drawImage(wineBarrelImg, (int) x, (int) y, width, height, null);
         }
 
         if (isPlayerNear && state < 2) {
             String mesaj = (state == 0) ? "[E] Drink some wine" : "You've already drunk the wine!";
             g.setColor(Color.BLACK);
-            g.drawString(mesaj, x - 3, y - 10);
+            g.drawString(mesaj, (int) x - 3, (int) y - 10);
             g.setColor(Color.WHITE);
-            g.drawString(mesaj, x - 5, y - 11);
+            g.drawString(mesaj, (int) x - 5, (int) y - 11);
         }
+
+        Rectangle cb = getCollisionBounds();
+        g.setColor(Color.GREEN);
+        g.drawRect(cb.x, cb.y, cb.width, cb.height);
+
         g.setColor(Color.RED);
         g.drawRect(interactBounds.x, interactBounds.y, interactBounds.width, interactBounds.height);
     }
+    public void setState(int state) { this.state = state; }
+    public int getState(){return state;}
+
 }

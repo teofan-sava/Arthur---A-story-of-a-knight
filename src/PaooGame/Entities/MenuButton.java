@@ -40,6 +40,7 @@ public class MenuButton {
         switch (actionType) {
             case "NEW GAME":
                 game.getLevelManager().startTransition(0);
+                game.setStartTime(System.currentTimeMillis());
                 break;
 
             case "LOAD GAME":
@@ -47,6 +48,7 @@ public class MenuButton {
                 break;
 
             case "RESUME":
+                game.resumeGame();
                 game.setCurrentState(Game.GameState.PLAYING);
                 break;
 
