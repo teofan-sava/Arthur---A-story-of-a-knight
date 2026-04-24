@@ -6,11 +6,11 @@ import java.awt.image.BufferedImage;
 
 public class Tile
 {
-    private static final int NO_TILES   = 500;
+    private static final int NO_TILES   = 1000;
     public static Tile[] tiles          = new Tile[NO_TILES];
 
 
-
+    public int customId = -1;
     public static Tile floor_s_tile = new PodeaTile(Assets.tiles.get("floor_s"), 79);
     public static Tile stairs       = new StairsTile(Assets.tiles.get("stairs"), 114);
 
@@ -59,8 +59,8 @@ public class Tile
     public static Tile Stairs_SideRight = new HigherFloorTile(Assets.tiles.get("Stairs_SideRight"), 80);
     public static Tile Stairs_SideUp   = new HigherFloorTile(Assets.tiles.get("Stairs_SideUp"), 66);
     public static Tile Stairs_SideDown = new HigherFloorTile(Assets.tiles.get("Stairs_SideDown"), 92);
-
-
+    public static Tile iceTile = new PodeaTile(Assets.tiles.get("iceTile"), 524);
+    public static Tile spikeDown = new PodeaTile(Assets.tiles.get("spikeDown"), 317);
     public static final int TILE_WIDTH  = 48;
     public static final int TILE_HEIGHT = 48;
 

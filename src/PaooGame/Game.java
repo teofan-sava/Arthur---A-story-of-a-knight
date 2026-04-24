@@ -108,11 +108,13 @@ public class Game implements Runnable {
 
         // Inițializare Resurse și Hărți
         Assets.Init();
-        maps = new Map[1];
+        maps = new Map[3];
         maps[0] = new Map("/Maps/Level1.json");
+        maps[1] = new Map("/Maps/Level2.json");
+        maps[2] = new Map("/Maps/Level3.json");
         currentMap = maps[0];
+        objs.clear();
         addStaticObjects();
-
         // Inițializare Manageri și Entități
         levelManager = new LevelManager(this);
         player = new Player(this, 445, 285);
@@ -288,7 +290,12 @@ public class Game implements Runnable {
             entityManager.getEnemies().clear();
         }
     }
-
+    public void nextLevel()
+    {
+        int thisLevel = levelManager.getCurrentLevelIndex();
+        levelManager.startTransition(thisLevel + 1);
+        currentMap = maps[thisLevel + 1];
+    }
     private void Draw() {
         bs = wnd.GetCanvas().getBufferStrategy();
         if (bs == null) {
@@ -315,7 +322,6 @@ public class Game implements Runnable {
                 currentMap.DrawLayer(g, 1, null, camera);
             }
 
-            g.drawImage(Assets.objectsMap.get("closedSteelGate"), 144,96, 96,96 , null);
             ArrayList<Entity> renderList = new ArrayList<>();
             renderList.addAll(objs);
             if (gate != null) gate.Draw(g);
@@ -333,12 +339,16 @@ public class Game implements Runnable {
 
             for (Entity e : renderList) {
                 e.Draw(g);
+                if (e instanceof Enemy)
+                    ((Enemy) e).drawHealthBar(g);
             }
+
 
             if (currentMap != null && currentMap.getLayerCount() == 3) {
                 currentMap.DrawLayer(g, 2, player, camera);
             }
-            g.drawImage(Assets.objectsMap.get("skull"), 2125,1050, 48*2,64*2 , null);
+            if(levelManager.getCurrentLevelIndex()==0)
+                g.drawImage(Assets.objectsMap.get("skull"), 2125,1050, 48*2,64*2 , null);
             if (fogOfWar != null) fogOfWar.Draw(g, camera);
 
             // Resetează transformările camerei pentru a desena UI pe ecran fix
@@ -396,11 +406,11 @@ public class Game implements Runnable {
         objs.add(createStaticObject(2225+2*96, 3025, 48*2, 64*2, Assets.objectsMap.get("weaponRack")));
         objs.add(createStaticObject(2225+3*96, 3025, 48*2, 64*2, Assets.objectsMap.get("weaponRack")));
         objs.add(createStaticObject(2225, 3025, 48*2, 64*2, Assets.objectsMap.get("emptyWeaponRack")));
+        objs.add(createStaticObject(144, 96, 96, 96, Assets.objectsMap.get("closedSteelGate")));
     }
     public StaticObjects createStaticObject(int x, int y, int w, int h,BufferedImage image)
     {
-
-        return new StaticObjects(null, x,y,w,h, image);
+        return new StaticObjects(this, x,y,w,h, image);
     }
     public void saveProgress() {
         SaveManager.save(
@@ -495,11 +505,7 @@ public class Game implements Runnable {
 
         // 8. Fog of War
         String fogData = props.getProperty("fogData");
-        if (fogData != null) {
-            if (fogOfWar == null) {
-                fogOfWar = new FogOfWar(currentMap.getWidthInPixels() / 48, currentMap.getHeightInPixels() / 48);
-            }
-
+        if (fogData != null && fogOfWar != null) {
             int[][] state = fogOfWar.getFogState();
             int index = 0;
             for (int y = 0; y < fogOfWar.getRows(); y++) {

@@ -61,7 +61,7 @@ public class Assets {
         SpriteSheet objects = new SpriteSheet(ImageLoader.LoadImage("/textures/DungeonTexture/Objects.png"), 16, 16);
         SpriteSheet other_object = new SpriteSheet(ImageLoader.LoadImage("/textures/TrapsAndObjectsTexture/Other_objects.png"), 16, 16);
         SpriteSheet supplies_objects = new SpriteSheet(ImageLoader.LoadImage("/textures/TrapsAndObjectsTexture/supplies_objects.png"),16,16);
-
+        SpriteSheet trap_animation = new SpriteSheet(ImageLoader.LoadImage("/textures/DungeonTexture/trap_animation.png"),16,16);
         addTile(tiles,"floor_s", walls_floor, 1, 6);
         addTile(tiles,"stairs", walls_floor, 10, 8);
 
@@ -105,7 +105,8 @@ public class Assets {
         addTile(tiles,"Stairs_SideUp", walls_floor, 1, 5);
         addTile(tiles,"Stairs_SideRight", walls_floor, 2, 6);
         addTile(tiles,"Stairs_SideDown", walls_floor, 1, 7);
-
+        tiles.put("iceTile", ImageLoader.LoadImage("/textures/DungeonTexture/ice_tile.png"));
+        addTile(tiles, "spikeDown", trap_animation, 0, 2);
         addTile(objectsMap,"closedGate", walls_floor, 7, 21, 2, 2);
         addTile(objectsMap,"openedGate", walls_floor, 3, 21, 2, 2);
         addTile(objectsMap,"closedSteelGate", walls_floor, 5, 21, 2, 2);

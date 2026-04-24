@@ -27,6 +27,13 @@ public class LevelManager {
         fadingOut = true;
         transitionAlpha = 0.0f;
         level = levelIndex;
+        game.getEntityManager().getEnemies().clear();
+        if (levelIndex!=0)
+            game.getStaticObjects().clear();
+        game.resetWine();
+        game.setChest(null);
+        game.setGate(null);
+
     }
 
     public void Update() {
@@ -58,6 +65,12 @@ public class LevelManager {
             case 0:
                 setupLevel_1(player);
                 break;
+            case 1:
+                setupLevel_2(player);
+                break;
+            case 2:
+                setupLevel_3(player);
+                break;
         }
     }
 
@@ -81,7 +94,7 @@ public class LevelManager {
         int randomPositionIndex = random.nextInt(chestAndWine.size());
         ObjectCoordinate randomPosition = chestAndWine.remove(randomPositionIndex);
         game.setChest(new Chest(game, (int) randomPosition.x, (int) randomPosition.y));
-        game.setGate(new Gate(game, 2832, 96));
+        game.setGate(new Gate(game, 2832, 96, false));
         for (int i = 0; i < 2; i++) {
             randomPositionIndex = random.nextInt(chestAndWine.size());
             randomPosition = chestAndWine.remove(randomPositionIndex);
@@ -109,6 +122,18 @@ public class LevelManager {
                 inamiciSpawnati++;
             }
         }
+    }
+    public void setupLevel_2(Player player)
+    {
+        player.setY(2000);
+        player.setX(200);
+        game.setGate(new Gate(game, 144,96, true));
+    }
+
+    public void setupLevel_3(Player player)
+    {
+        player.setY(200);
+        player.setX(1000);
     }
 
     public void Draw(Graphics2D g2d, int screenWidth, int screenHeight) {

@@ -48,7 +48,7 @@ public class FogOfWar {
 
     public void Draw(Graphics g, Camera camera) {
 
-        Color unexploredColor = new Color(15, 15, 15, 230);
+        Color unexploredColor = new Color(15, 15, 15, 240);
         Color exploredColor = new Color(0, 0, 0, 0);
         int startX = Math.max(0, (int) (camera.getXOffset() / tileWidth));
         int startY = Math.max(0, (int) (camera.getYOffset() / tileHeight));

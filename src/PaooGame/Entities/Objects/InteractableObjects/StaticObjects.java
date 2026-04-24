@@ -30,11 +30,12 @@ public class StaticObjects extends Entity {
 
     public void Draw(Graphics g)
     {
-
         g.drawImage(image, (int) x,(int) y,width, height, null);
 
-        Rectangle cb = getCollisionBounds();
+    /*    Rectangle cb = getCollisionBounds();
         g.setColor(Color.GREEN);
         g.drawRect(cb.x, cb.y, cb.width, cb.height);
+    */
+
     }
 }

@@ -49,12 +49,14 @@ public class Chest extends InteractiveEntity {
             g.drawString(mesaj, (int) x - 5, (int) y - 11);
         }
 
-        Rectangle cb = getCollisionBounds();
+      /*  Rectangle cb = getCollisionBounds();
         g.setColor(Color.GREEN);
         g.drawRect(cb.x, cb.y, cb.width, cb.height);
 
-        g.setColor(Color.RED);
-        g.drawRect(interactBounds.x, interactBounds.y, interactBounds.width, interactBounds.height);
+       g.setColor(Color.RED);
+       g.drawRect(interactBounds.x, interactBounds.y, interactBounds.width, interactBounds.height);
+       */
+
     }
 
     public int getState(){return state;}
