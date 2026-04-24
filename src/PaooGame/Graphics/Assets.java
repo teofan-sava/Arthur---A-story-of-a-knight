@@ -9,7 +9,7 @@ public class Assets {
     public static final Map<String, BufferedImage[][]> anims = new HashMap<>();
     public static Map<String, BufferedImage> tiles = new HashMap<>();
     public static Map<String, BufferedImage> objectsMap= new HashMap<>();
-    public static BufferedImage menuBackground;
+    public static BufferedImage menuBackground, tutorialImage;
 
     public static void Init() {
         loadPlayerAnims();
@@ -125,6 +125,7 @@ public class Assets {
         addTile(objectsMap, "emptyWeaponRack", supplies_objects,0,23,3, 3);
         objectsMap.put("drunk", ImageLoader.LoadImage("/textures/Buffs & Debuffs/poison.png"));
         menuBackground = ImageLoader.LoadImage("/textures/BackgroundImageMenu/menu_background.png");
+        tutorialImage = ImageLoader.LoadImage(("/textures/BackgroundImageMenu/tutorial.png"));
     }
 
     private static void addTile(Map<String, BufferedImage> map,String name, SpriteSheet sheet, int x, int y) {

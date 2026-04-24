@@ -77,8 +77,12 @@ public class MenuButton {
                 this.actionType = game.isFullscreen() ? "WINDOW MODE" : "FULL SCREEN";
                 break;
 
+            case "CONTROLS":
+                game.setCurrentState(Game.GameState.CONTROLS);
+                break;
+
             case "BACK":
-                game.setCurrentState(game.getPreviousState()); // Ne întoarcem de unde am venit
+                game.setCurrentState(game.getPreviousState());
                 break;
 
             case "EXIT":

@@ -45,7 +45,8 @@ public class Game implements Runnable {
         MENU,
         PLAYING,
         PAUSE,
-        SETTINGS
+        SETTINGS,
+        CONTROLS
     }
 
     private GameState currentState = GameState.MENU;
@@ -58,7 +59,7 @@ public class Game implements Runnable {
     // Pause Menu Buttons
     private MenuButton btnResume, btnSave, btnSettingsPause, btnMainMenu;
     // Settings Menu Buttons
-    private MenuButton btnBack;
+    private MenuButton btnBack, btnControls;
     // Butoanele din Settings
     private MenuButton btnToggleSound, btnToggleFS;
 
@@ -90,7 +91,8 @@ public class Game implements Runnable {
 
         // Butoane Setări
         btnToggleSound = new MenuButton(this, centerX, 400, 210, 70, "SOUND: ON");
-        btnToggleFS    = new MenuButton(this, centerX, 500, 210, 70, "FULL SCREEN");
+        btnToggleFS = new MenuButton(this, centerX, 500, 210, 70, "FULL SCREEN");
+        btnControls = new MenuButton(this, centerX, 600, 210, 70, "CONTROLS");
         btnBack = new MenuButton(this, centerX, 800, 210, 70, "BACK");
     }
 
@@ -249,7 +251,14 @@ public class Game implements Runnable {
             case SETTINGS:
                 btnToggleSound.Update();
                 btnToggleFS.Update();
+                btnControls.Update();
                 btnBack.Update();
+                break;
+
+            case CONTROLS:
+                if (keyManager.esc) {
+                    currentState = GameState.SETTINGS;
+                }
                 break;
 
             case PLAYING:
@@ -383,7 +392,28 @@ public class Game implements Runnable {
             g.drawImage(Assets.menuBackground, 0, 0, currentWidth, currentHeight, null);
             btnToggleSound.Draw(g);
             btnToggleFS.Draw(g);
+            btnControls.Draw(g);
             btnBack.Draw(g);
+        } else if (currentState == GameState.CONTROLS) {
+            g.drawImage(Assets.menuBackground, 0, 0, currentWidth, currentHeight, null);
+
+            g.setColor(new Color(0, 0, 0, 180));
+            g.fillRect(0, 0, currentWidth, currentHeight);
+
+            int originalW = Assets.tutorialImage.getWidth();
+            int originalH = Assets.tutorialImage.getHeight();
+
+            int imgW = 1100;
+            int imgH = (imgW * originalH) / originalW;
+
+            int xPos = (currentWidth - imgW) / 2;
+            int yPos = (currentHeight - imgH) / 2;
+
+            g.drawImage(Assets.tutorialImage, xPos, yPos, imgW, imgH, null);
+
+            g.setColor(Color.WHITE);
+            g.setFont(new Font("Arial", Font.BOLD, 24));
+            g.drawString("Press ESC to return", currentWidth / 2 - 120, yPos + imgH + 40);
         }
 
         if (levelManager != null) {
@@ -449,7 +479,6 @@ public class Game implements Runnable {
         player.setScore(Integer.parseInt(props.getProperty("playerScore")));
         player.setDrunk(Boolean.parseBoolean(props.getProperty("playerIsDrunk")));
         player.setHasKey(Boolean.parseBoolean(props.getProperty("playerHasKey")));
-        player.setHasKey(Boolean.parseBoolean(props.getProperty("playerHasKey")));
 
 
         int savedDrunkTimer = Integer.parseInt(props.getProperty("playerDrunkTimer"));
@@ -505,7 +534,12 @@ public class Game implements Runnable {
 
         // 8. Fog of War
         String fogData = props.getProperty("fogData");
-        if (fogData != null && fogOfWar != null) {
+
+        if (fogData != null) {
+            if (fogOfWar == null) {
+                fogOfWar = new FogOfWar(currentMap.getWidthInPixels() / 48, currentMap.getHeightInPixels() / 48);
+            }
+
             int[][] state = fogOfWar.getFogState();
             int index = 0;
             for (int y = 0; y < fogOfWar.getRows(); y++) {
