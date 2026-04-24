@@ -11,11 +11,11 @@ public class Assets {
     public static Map<String, BufferedImage> objectsMap= new HashMap<>();
     public static BufferedImage menuBackground;
 
-
     public static void Init() {
         loadPlayerAnims();
         loadOrc1Anims();
         loadOrc2Anims();
+        loadNPC();
         loadEnvironment();
     }
 
@@ -52,40 +52,38 @@ public class Assets {
         anims.put("ORC2_DIE", loadAnim("/textures/OrcsTexture/Orc2/orc2_death_with_shadow.png", 4, 8));
     }
 
+    private static void loadNPC() {
+        anims.put("NPC_IDLE", loadAnim("/textures/NpcTexcture/Vampires1_Idle_with_shadow.png", 1, 4));
+    }
+
     private static void loadEnvironment() {
         SpriteSheet walls_floor = new SpriteSheet(ImageLoader.LoadImage("/textures/DungeonTexture/walls_floor.png"), 16, 16);
         SpriteSheet objects = new SpriteSheet(ImageLoader.LoadImage("/textures/DungeonTexture/Objects.png"), 16, 16);
         SpriteSheet other_object = new SpriteSheet(ImageLoader.LoadImage("/textures/TrapsAndObjectsTexture/Other_objects.png"), 16, 16);
         SpriteSheet supplies_objects = new SpriteSheet(ImageLoader.LoadImage("/textures/TrapsAndObjectsTexture/supplies_objects.png"),16,16);
 
-   addTile(tiles,"floor_s", walls_floor, 1, 6);
+        addTile(tiles,"floor_s", walls_floor, 1, 6);
         addTile(tiles,"stairs", walls_floor, 10, 8);
 
-
         addTile(tiles,"black_wall", walls_floor, 1, 1);
-
 
         addTile(tiles,"wallBotLeft", walls_floor, 0, 4);
         addTile(tiles,"wallBotMid", walls_floor, 1, 4);
         addTile(tiles,"wallBotRight", walls_floor, 2, 4);
 
-
         addTile(tiles,"wallMidLeft", walls_floor, 0, 3);
         addTile(tiles,"wallMidMid", walls_floor, 1, 3);
         addTile(tiles,"wallMidRight", walls_floor, 2, 3);
 
-
         addTile(tiles,"wallTopLeft", walls_floor, 0, 2);
         addTile(tiles,"wallTopMid", walls_floor, 1, 2);
         addTile(tiles,"wallTopRight", walls_floor, 2, 2);
-
 
         addTile(tiles,"wallLeft", walls_floor, 0, 1);
         addTile(tiles,"wallRight", walls_floor, 2, 1);
         addTile(tiles,"wallBackLeft", walls_floor, 0, 0);
         addTile(tiles,"wallBackMid", walls_floor, 1, 0);
         addTile(tiles,"wallBackRight", walls_floor, 2, 0);
-
 
         addTile(tiles,"wallCornerNW", walls_floor, 3, 0);
         addTile(tiles,"wallCornerNE", walls_floor, 5, 0);
@@ -94,12 +92,10 @@ public class Assets {
         addTile(tiles,"wallNW", walls_floor, 3, 1);
         addTile(tiles,"wallNE", walls_floor, 5, 1);
 
-
         addTile(tiles,"RoundedCornerWallLeft", walls_floor, 6, 2);
         addTile(tiles,"RoundedCornerWallLeftUp", walls_floor, 6, 1);
         addTile(tiles,"RoundedCornerWallRight", walls_floor, 8, 2);
         addTile(tiles,"RoundedCornerWallRightUp", walls_floor, 8, 1);
-
 
         addTile(tiles,"Stairs_CornerNW", walls_floor, 0, 5);
         addTile(tiles,"Stairs_CornerNE", walls_floor, 2, 5);
@@ -109,7 +105,6 @@ public class Assets {
         addTile(tiles,"Stairs_SideUp", walls_floor, 1, 5);
         addTile(tiles,"Stairs_SideRight", walls_floor, 2, 6);
         addTile(tiles,"Stairs_SideDown", walls_floor, 1, 7);
-
 
         addTile(objectsMap,"closedGate", walls_floor, 7, 21, 2, 2);
         addTile(objectsMap,"openedGate", walls_floor, 3, 21, 2, 2);
@@ -127,9 +122,8 @@ public class Assets {
         addTile(objectsMap,"emptyShelf", supplies_objects,0,0, 3, 4 );
         addTile(objectsMap, "weaponRack", supplies_objects,3,23,3, 3);
         addTile(objectsMap, "emptyWeaponRack", supplies_objects,0,23,3, 3);
-        tiles.put("drunk", ImageLoader.LoadImage("/textures/Buffs & Debuffs/poison.png"));
+        objectsMap.put("drunk", ImageLoader.LoadImage("/textures/Buffs & Debuffs/poison.png"));
         menuBackground = ImageLoader.LoadImage("/textures/BackgroundImageMenu/menu_background.png");
-
     }
 
     private static void addTile(Map<String, BufferedImage> map,String name, SpriteSheet sheet, int x, int y) {
@@ -164,4 +158,3 @@ public class Assets {
             return anim;
         }
     }
-

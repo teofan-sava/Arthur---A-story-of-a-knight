@@ -65,7 +65,7 @@ public class Game implements Runnable {
     private long startTime;
     private long pauseStart;
 
-
+    private NPC npc;
 
     public Game(String title, int width, int height) {
         // Obiectul GameWindow este creat initial, dar fereastra e construita in InitGame()
@@ -112,9 +112,11 @@ public class Game implements Runnable {
         maps[0] = new Map("/Maps/Level1.json");
         currentMap = maps[0];
         addStaticObjects();
+
         // Inițializare Manageri și Entități
         levelManager = new LevelManager(this);
         player = new Player(this, 445, 285);
+        npc = new NPC(this, 2540, 895);
         entityManager = new EntityManager(player);
         camera = new Camera(1920, 1080);
 
@@ -251,6 +253,7 @@ public class Game implements Runnable {
             case PLAYING:
                 if (levelManager != null) levelManager.Update();
                 if (entityManager != null) entityManager.Update();
+                if (npc != null) npc.Update();
                 if (chest != null) chest.Update();
                 if (gate != null) gate.Update();
                 if (fogOfWar != null && player != null) fogOfWar.Update(player);
@@ -311,6 +314,7 @@ public class Game implements Runnable {
                 currentMap.DrawLayer(g, 0, null, camera);
                 currentMap.DrawLayer(g, 1, null, camera);
             }
+
             g.drawImage(Assets.objectsMap.get("closedSteelGate"), 144,96, 96,96 , null);
             ArrayList<Entity> renderList = new ArrayList<>();
             renderList.addAll(objs);
@@ -319,6 +323,7 @@ public class Game implements Runnable {
             if (wine != null) renderList.addAll(wine);
             if (entityManager != null) renderList.addAll(entityManager.getEnemies());
             if(player != null) renderList.add(player);
+            if (npc != null) renderList.add(npc);
 
             renderList.sort((e1, e2) -> {
                 float y1 = e1.getY() + e1.getHeight();
@@ -329,7 +334,6 @@ public class Game implements Runnable {
             for (Entity e : renderList) {
                 e.Draw(g);
             }
-
 
             if (currentMap != null && currentMap.getLayerCount() == 3) {
                 currentMap.DrawLayer(g, 2, player, camera);
@@ -491,7 +495,11 @@ public class Game implements Runnable {
 
         // 8. Fog of War
         String fogData = props.getProperty("fogData");
-        if (fogData != null && fogOfWar != null) {
+        if (fogData != null) {
+            if (fogOfWar == null) {
+                fogOfWar = new FogOfWar(currentMap.getWidthInPixels() / 48, currentMap.getHeightInPixels() / 48);
+            }
+
             int[][] state = fogOfWar.getFogState();
             int index = 0;
             for (int y = 0; y < fogOfWar.getRows(); y++) {

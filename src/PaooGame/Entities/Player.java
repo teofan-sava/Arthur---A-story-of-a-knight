@@ -360,7 +360,7 @@ public class Player extends Creature {
 
             g.drawImage(icon, currentIconX, iconY, iconSize, iconSize, null);
 
-            if (isDrunk && icon == Assets.tiles.get("drunk")) {
+            if (isDrunk && icon == Assets.objectsMap.get("drunk")) {
                 renderDrunkEffect(g, currentIconX, iconY, iconSize);
             }
             currentIconX += iconSize + 10;
