@@ -21,12 +21,7 @@ public class Gate extends InteractiveEntity {
             if (p.hasKey) {
                 isOpen = true;
                 p.hasKey = false;
-                System.out.println("ai deschis poarta bai băiatule!");
 
-
-
-            } else {
-                System.out.println("ce vreri?");
             }
         }
         else

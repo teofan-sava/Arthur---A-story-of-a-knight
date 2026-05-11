@@ -39,10 +39,10 @@ public class Player extends Creature {
 
         super(game, x, y, 64, 64, 10, 2);
 
-        this.boundsX = 20;
-        this.boundsY = 20;
-        this.boundsWidth = 20;
-        this.boundsHeight = 26;
+        this.boundsX = 25;
+        this.boundsY = 25;
+        this.boundsWidth = 15;
+        this.boundsHeight = 18;
         this.speed = walkSpeed;
 
         initAnimations();
@@ -366,7 +366,6 @@ public class Player extends Creature {
             currentIconX += iconSize + 10;
         }
     }
-
     public boolean isHasKey() {
         return hasKey;
     }
