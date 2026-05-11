@@ -60,7 +60,7 @@ public abstract class Creature extends Entity {
     }
 
     public void drawHealthBar(Graphics g) {
-        if (isDead) return;
+        if (isDead || (health == maxHealth)) return;
 
         // Calculăm lățimea barei în funcție de procentul de viață
         float healthRatio = (float) health / maxHealth;
@@ -145,16 +145,13 @@ public abstract class Creature extends Entity {
             }
         }
 
-
         if (game.getChest() != null && game.getChest().getCollisionBounds().contains(px, py)) {
             return true;
         }
 
-
         if (game.getGate() != null && !game.getGate().getIsOpen() && game.getGate().getCollisionBounds().contains(px, py)) {
             return true;
         }
-
 
         if (game.getWine() != null) {
             for (WineBarrel barrel : game.getWine()) {

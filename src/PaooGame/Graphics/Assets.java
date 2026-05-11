@@ -15,6 +15,10 @@ public class Assets {
         loadPlayerAnims();
         loadOrc1Anims();
         loadOrc2Anims();
+        loadOrc3Anims();
+        loadSlime1Anims();
+        loadSlime2Anims();
+        loadSlime3Anims();
         loadNPC();
         loadEnvironment();
     }
@@ -50,6 +54,40 @@ public class Assets {
         anims.put("ORC2_RUN_ATTACK", loadAnim("/textures/OrcsTexture/Orc2/orc2_run_attack_with_shadow.png", 4, 8));
         anims.put("ORC2_HURT", loadAnim("/textures/OrcsTexture/Orc2/orc2_hurt_with_shadow.png", 4, 6));
         anims.put("ORC2_DIE", loadAnim("/textures/OrcsTexture/Orc2/orc2_death_with_shadow.png", 4, 8));
+    }
+    
+    private static void loadOrc3Anims() {
+        anims.put("ORC3_IDLE", loadAnim("/textures/OrcsTexture/Orc3/orc3_idle_with_shadow.png", 4, 4));
+        anims.put("ORC3_ATTACK", loadAnim("/textures/OrcsTexture/Orc3/orc3_attack_with_shadow.png", 4, 8));
+        anims.put("ORC3_HURT", loadAnim("/textures/OrcsTexture/Orc3/orc3_hurt_with_shadow.png", 4, 6));
+        anims.put("ORC3_DIE", loadAnim("/textures/OrcsTexture/Orc3/orc3_death_with_shadow.png", 4, 8));
+    }
+
+    private static void loadSlime1Anims() {
+        anims.put("SLIME1_WALK", loadAnim("/textures/SlimesTexture/Slime1/Slime1_Walk_with_shadow.png",4, 8));
+        anims.put("SLIME1_RUN", loadAnim("/textures/SlimesTexture/Slime1/Slime1_Run_with_shadow.png", 4, 8));
+        anims.put("SLIME1_IDLE", loadAnim("/textures/SlimesTexture/Slime1/Slime1_Idle_with_shadow.png", 4, 6));
+        anims.put("SLIME1_ATTACK", loadAnim("/textures/SlimesTexture/Slime1/Slime1_Attack_with_shadow.png", 4, 10));
+        anims.put("SLIME1_HURT", loadAnim("/textures/SlimesTexture/Slime1/Slime1_Hurt_with_shadow.png", 4, 5));
+        anims.put("SLIME1_DIE", loadAnim("/textures/SlimesTexture/Slime1/Slime1_Death_with_shadow.png", 4, 10));
+    }
+
+    private static void loadSlime2Anims() {
+        anims.put("SLIME2_WALK", loadAnim("/textures/SlimesTexture/Slime2/Slime2_Walk_with_shadow.png",4, 8));
+        anims.put("SLIME2_RUN", loadAnim("/textures/SlimesTexture/Slime2/Slime2_Run_with_shadow.png", 4, 8));
+        anims.put("SLIME2_IDLE", loadAnim("/textures/SlimesTexture/Slime2/Slime2_Idle_with_shadow.png", 4, 6));
+        anims.put("SLIME2_ATTACK", loadAnim("/textures/SlimesTexture/Slime2/Slime2_Attack_with_shadow.png", 4, 11));
+        anims.put("SLIME2_HURT", loadAnim("/textures/SlimesTexture/Slime2/Slime2_Hurt_with_shadow.png", 4, 5));
+        anims.put("SLIME2_DIE", loadAnim("/textures/SlimesTexture/Slime2/Slime2_Death_with_shadow.png", 4, 10));
+    }
+
+    private static void loadSlime3Anims() {
+        anims.put("SLIME3_WALK", loadAnim("/textures/SlimesTexture/Slime3/Slime3_Walk_with_shadow.png",4, 8));
+        anims.put("SLIME3_RUN", loadAnim("/textures/SlimesTexture/Slime3/Slime3_Run_with_shadow.png", 4, 8));
+        anims.put("SLIME3_IDLE", loadAnim("/textures/SlimesTexture/Slime3/Slime3_Idle_with_shadow.png", 4, 6));
+        anims.put("SLIME3_ATTACK", loadAnim("/textures/SlimesTexture/Slime3/Slime3_Attack_with_shadow.png", 4, 9));
+        anims.put("SLIME3_HURT", loadAnim("/textures/SlimesTexture/Slime3/Slime3_Hurt_with_shadow.png", 4, 5));
+        anims.put("SLIME3_DIE", loadAnim("/textures/SlimesTexture/Slime3/Slime3_Death_with_shadow.png", 4, 10));
     }
 
     private static void loadNPC() {
@@ -124,6 +162,8 @@ public class Assets {
         addTile(objectsMap, "weaponRack", supplies_objects,3,23,3, 3);
         addTile(objectsMap, "emptyWeaponRack", supplies_objects,0,23,3, 3);
         objectsMap.put("drunk", ImageLoader.LoadImage("/textures/Buffs & Debuffs/poison.png"));
+        objectsMap.put("poison", ImageLoader.LoadImage("/textures/Buffs & Debuffs/Icons_16.png"));
+        objectsMap.put("slow", ImageLoader.LoadImage("/textures/Buffs & Debuffs/Icons_10.png"));
         menuBackground = ImageLoader.LoadImage("/textures/BackgroundImageMenu/menu_background.png");
         tutorialImage = ImageLoader.LoadImage(("/textures/BackgroundImageMenu/tutorial.png"));
     }

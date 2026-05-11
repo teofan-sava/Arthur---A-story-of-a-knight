@@ -1,15 +1,11 @@
 package PaooGame.Entities;
 
 import PaooGame.Game;
-import PaooGame.Graphics.Animation;
 import PaooGame.Graphics.Assets;
 
-import java.awt.*;
-import java.util.Random;
+public class OrcBrute extends Orc{
 
-public class Orc2 extends Orc{
-
-    public Orc2(Game game, float x, float y) {
+    public OrcBrute(Game game, float x, float y) {
         // Constructor: game, x, y, width, height, health (8 pt Orc2)
         super(game, x, y, 6, 2);
 

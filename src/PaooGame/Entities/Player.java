@@ -31,7 +31,12 @@ public class Player extends Creature {
     private boolean hasDealtDamage = false; // Flag pentru a preveni multi-hit
 
     private int drunkTimer = 0;
+    private int poisonTimer = 0;
+    private int poisonTickCounter = 0;
+    private int slowTimer = 0;
     private boolean isDrunk = false;
+    private boolean isPoisoned = false;
+    private boolean isSlowed = false;
     public boolean hasKey = false;
     private int score = 0;
 
@@ -98,6 +103,29 @@ public class Player extends Creature {
                 setDrunkness();
             }
         }
+
+        if (slowTimer > 0) {
+            slowTimer--;
+            if (slowTimer == 0) {
+                isSlowed = false;
+            }
+        }
+
+        if (poisonTimer > 0) {
+            poisonTimer--;
+            poisonTickCounter++;
+
+            if (poisonTickCounter >= 60) {
+                TakeDamage(1);
+                poisonTickCounter = 0;
+            }
+
+            if (poisonTimer <= 0) {
+                isPoisoned = false;
+                poisonTimer = 0;
+                poisonTickCounter = 0;
+            }
+        }
     }
 
     private void checkEnemyContact() {
@@ -109,7 +137,7 @@ public class Player extends Creature {
         Rectangle playerHitbox = getCollisionBounds(0, 0);
 
         for (Enemy e : game.getEntityManager().getEnemies()) {
-            if (e.isDead()) continue;
+            if (e.isDead() || e instanceof OrcBoss) continue;
 
             Rectangle enemyFootHitbox = e.getCollisionBounds(0, 0);
             int footHeight = 20; // Dimensiunea zonei picioarelor în pixeli
@@ -131,7 +159,8 @@ public class Player extends Creature {
         float oldY = y;
         float speed = game.GetKeyManager().run ? runSpeed : walkSpeed;
 
-        if (onStairs()) speed *= 0.75f;
+        if (isSlowed) { speed *= 0.6f; }
+        if (onStairs()) { speed *= 0.75f; }
 
         float nextX = x;
         float nextY = y;
@@ -270,24 +299,20 @@ public class Player extends Creature {
     }
 
     public void setDrunkness() {
-
         runSpeed = -runSpeed;
         walkSpeed = -walkSpeed;
         isDrunk = !isDrunk;
     }
 
+    private void renderEffect(Graphics g, int x, int y, int size, int currentTimer, float maxTicks, Color tintColor) {
 
-    private void renderDrunkEffect(Graphics g, int x, int y, int size) {
-
-        float maxTicks = 600.0f;
-
-        float progress = drunkTimer / maxTicks;
+        float progress = currentTimer / maxTicks;
         int lineX = x + (int) (size * progress);
 
         g.setColor(new Color(255, 255, 255, 200));
         g.drawLine(lineX, y, lineX, y + size);
 
-        g.setColor(new Color(0, 0, 0, 100));
+        g.setColor(tintColor);
         g.fillRect(lineX, y, (x + size) - lineX, size);
     }
 
@@ -305,17 +330,14 @@ public class Player extends Creature {
 
         int hudX = 20, hudY = 20;
 
-
         int panelWidth = 200;
         int panelHeight = 150;
 
-        //
         g.setColor(new Color(0, 0, 0, 160));
         g.fillRoundRect(hudX - 10, hudY - 10, panelWidth, panelHeight, 15, 15);
 
         g.setColor(new Color(255, 255, 255, 80));
         g.drawRoundRect(hudX - 10, hudY - 10, panelWidth, panelHeight, 15, 15);
-
 
         int bw = 160, bh = 18;
         float healthRatio = (float) health / maxHealth;
@@ -327,16 +349,12 @@ public class Player extends Creature {
         g.setColor(Color.WHITE);
         g.drawRect(hudX, hudY, bw, bh);
 
-
         g.setFont(new Font("Arial", Font.BOLD, 11));
         g.drawString(health + " / " + maxHealth, hudX + bw / 2 - 20, hudY + 13);
 
-
         g.setFont(new Font("Arial", Font.BOLD, 16));
 
-
         drawShadowedString(g, "SCORE: " + score, hudX, hudY + 45, new Color(255, 255, 255));
-
 
         long elapsed = game.getElapsedTime();
         long seconds = (elapsed / 1000) % 60;
@@ -344,10 +362,11 @@ public class Player extends Creature {
         String timeText = String.format("%02d:%02d", minutes, seconds);
         drawShadowedString(g, "TIME: " + timeText, hudX, hudY + 70, Color.WHITE);
 
-
         ArrayList<BufferedImage> buffs = new ArrayList<>();
         if (hasKey) buffs.add(Assets.objectsMap.get("key"));
         if (isDrunk) buffs.add(Assets.objectsMap.get("drunk"));
+        if (isPoisoned) buffs.add(Assets.objectsMap.get("poison"));
+        if (isSlowed) buffs.add(Assets.objectsMap.get("slow"));
 
         int currentIconX = hudX;
         int iconSize = 32;
@@ -361,7 +380,11 @@ public class Player extends Creature {
             g.drawImage(icon, currentIconX, iconY, iconSize, iconSize, null);
 
             if (isDrunk && icon == Assets.objectsMap.get("drunk")) {
-                renderDrunkEffect(g, currentIconX, iconY, iconSize);
+                renderEffect(g, currentIconX, iconY, iconSize, drunkTimer, 600.0f, new Color(0, 0, 0, 100));
+            } else if (isPoisoned && icon == Assets.objectsMap.get("poison")) {
+                renderEffect(g, currentIconX, iconY, iconSize, poisonTimer, 120.0f, new Color(0, 50, 0, 150));
+            } else if (isSlowed && icon == Assets.objectsMap.get("slow")) {
+                renderEffect(g, currentIconX, iconY, iconSize, slowTimer, 300.0f, new Color(0, 0, 50, 150));
             }
             currentIconX += iconSize + 10;
         }
@@ -382,13 +405,19 @@ public class Player extends Creature {
     public void setScore(int score) {
         this.score = score;
     }
-    public void setDrunk(boolean isDrunk){
-        this.isDrunk = isDrunk;
-    }
-    public void setHasKey(boolean hasKey){
-        this.hasKey = hasKey;
-
-    }
+    public void setDrunk(boolean isDrunk) { this.isDrunk = isDrunk; }
+    public void setHasKey(boolean hasKey) { this.hasKey = hasKey; }
     public int getDrunkTimer() { return drunkTimer; }
     public void setDrunkTimer(int ticks) { this.drunkTimer = ticks; }
+
+    public void applyPoison(int ticks) {
+        this.isPoisoned = true;
+        this.poisonTimer = Math.max(this.poisonTimer, ticks);
+        this.poisonTickCounter = 0;
+    }
+
+    public void applySlow(int ticks) {
+        this.isSlowed = true;
+        this.slowTimer = Math.max(this.slowTimer, ticks);
+    }
 }

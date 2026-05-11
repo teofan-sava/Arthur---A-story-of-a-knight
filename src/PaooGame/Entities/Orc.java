@@ -72,14 +72,14 @@ public class Orc extends Enemy{
         }
     }
 
-    private void handleDeath() {
+    protected void handleDeath() {
         currentKey = "DIE_" + lastDirection;
         if (!animations.get(currentKey).IsFinished()) {
             animations.get(currentKey).Update();
         }
     }
 
-    private void handleHurt() {
+    protected void handleHurt() {
         currentKey = "HURT_" + lastDirection;
         if (animations.get(currentKey).IsFinished()) {
             isHurt = false;
@@ -189,7 +189,7 @@ public class Orc extends Enemy{
         }
     }
 
-    private void checkAttacks(Player p) {
+    protected void checkAttacks(Player p) {
         if (hasDealtDamage) return;
 
         Animation anim = animations.get(currentKey);

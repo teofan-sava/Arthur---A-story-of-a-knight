@@ -86,15 +86,21 @@ public class LevelManager {
         player.setY(200);
         player.setX(200);
         player.setHealth(10);
+        player.setDead(false);
+        player.setCurrentKey("IDLE_DOWN");
+
         ArrayList<ObjectCoordinate> chestAndWine = new ArrayList<>();
         loadCoodinates1(chestAndWine);
         game.resetWine();
         game.getEntityManager().getEnemies().clear();
+
         Random random = new Random();
         int randomPositionIndex = random.nextInt(chestAndWine.size());
         ObjectCoordinate randomPosition = chestAndWine.remove(randomPositionIndex);
+
         game.setChest(new Chest(game, (int) randomPosition.x, (int) randomPosition.y));
         game.setGate(new Gate(game, 2832, 96, false));
+
         for (int i = 0; i < 2; i++) {
             randomPositionIndex = random.nextInt(chestAndWine.size());
             randomPosition = chestAndWine.remove(randomPositionIndex);
@@ -105,6 +111,7 @@ public class LevelManager {
         int numarInamici = 10;
         int inamiciSpawnati = 0;
         EnemyType[] availableTypes = {EnemyType.ORC_WARRIOR, EnemyType.ORC_BRUTE};
+
         while (inamiciSpawnati < numarInamici) {
             float randomX = 200 + (float) (Math.random() * 1000);
             float randomY = 200 + (float) (Math.random() * 800);
@@ -134,6 +141,18 @@ public class LevelManager {
     {
         player.setY(200);
         player.setX(1000);
+        player.setHealth(10);
+
+        game.getEntityManager().getEnemies().clear();
+        EntityManager entityManager = game.getEntityManager();
+
+        float bossX = 1135f;
+        float bossY = 1150f;
+        Enemy boss = EnemyFactory.createEnemy(EnemyType.ORC_BOSS, game, bossX, bossY);
+
+        if (boss != null) {
+            entityManager.addEnemy(boss);
+        }
     }
 
     public void Draw(Graphics2D g2d, int screenWidth, int screenHeight) {

@@ -33,10 +33,19 @@ public class SaveManager {
         props.setProperty("enemyCount", String.valueOf(enemies.size()));
         for (int i = 0; i < enemies.size(); i++) {
             Enemy e = enemies.get(i);
-            String type = (e instanceof Orc1) ? "ORC1" : "ORC2";
+            String type = "UNKNOWN";
+
+            if (e instanceof OrcWarrior) type = "ORC_WARRIOR";
+            else if (e instanceof OrcBrute) type = "ORC_BRUTE";
+            else if (e instanceof OrcBoss) type = "ORC_BOSS";
+            else if (e instanceof NatureSlime) type = "NATURE_SLIME";
+            else if (e instanceof PoisonSlime) type = "POISON_SLIME";
+            else if (e instanceof FireSlime) type = "FIRE_SLIME";
+
             props.setProperty("enemy_" + i + "_type", type);
             props.setProperty("enemy_" + i + "_x", String.valueOf(e.getX()));
             props.setProperty("enemy_" + i + "_y", String.valueOf(e.getY()));
+            props.setProperty("enemy_" + i + "_hp", String.valueOf(e.getHealth()));
         }
 
         // 3. the gate and the chest

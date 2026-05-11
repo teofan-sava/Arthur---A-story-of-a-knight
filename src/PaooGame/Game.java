@@ -1,6 +1,5 @@
 package PaooGame;
 
-
 import PaooGame.Entities.*;
 import PaooGame.Entities.Objects.InteractableObjects.Chest;
 import PaooGame.Entities.Objects.InteractableObjects.Gate;
@@ -19,6 +18,7 @@ import java.util.ArrayList;
 import java.util.Properties;
 
 public class Game implements Runnable {
+
     private GameWindow wnd;
     private boolean runState;
     private Thread gameThread;
@@ -200,6 +200,7 @@ public class Game implements Runnable {
             }
         }
     }
+
     public long getElapsedTime() {
         if (currentState == GameState.PAUSE) {
             // Dacă e pauză, returnăm timpul scurs până la momentul apăsării pauzei
@@ -212,6 +213,7 @@ public class Game implements Runnable {
         // Altfel, timpul real minus timpul de start ajustat
         return System.currentTimeMillis() - startTime;
     }
+
     private void Update() {
         keyManager.Update();
 
@@ -278,12 +280,14 @@ public class Game implements Runnable {
                 break;
         }
     }
+
     public void pauseGame() {
         if (currentState == GameState.PLAYING) {
             pauseStart = System.currentTimeMillis();
             currentState = GameState.PAUSE;
         }
     }
+
     public void resumeGame() {
         if (currentState == GameState.PAUSE) {
             long pauseDuration = System.currentTimeMillis() - pauseStart;
@@ -299,12 +303,14 @@ public class Game implements Runnable {
             entityManager.getEnemies().clear();
         }
     }
+
     public void nextLevel()
     {
         int thisLevel = levelManager.getCurrentLevelIndex();
         levelManager.startTransition(thisLevel + 1);
         currentMap = maps[thisLevel + 1];
     }
+
     private void Draw() {
         bs = wnd.GetCanvas().getBufferStrategy();
         if (bs == null) {
@@ -423,6 +429,7 @@ public class Game implements Runnable {
         bs.show();
         g.dispose();
     }
+
     public void addStaticObjects()
     {
         objs.add(createStaticObject(2720, 192, 32*3, 48*3, Assets.objectsMap.get("redBanner")));
@@ -438,10 +445,12 @@ public class Game implements Runnable {
         objs.add(createStaticObject(2225, 3025, 48*2, 64*2, Assets.objectsMap.get("emptyWeaponRack")));
         objs.add(createStaticObject(144, 96, 96, 96, Assets.objectsMap.get("closedSteelGate")));
     }
+
     public StaticObjects createStaticObject(int x, int y, int w, int h,BufferedImage image)
     {
         return new StaticObjects(this, x,y,w,h, image);
     }
+
     public void saveProgress() {
         SaveManager.save(
                 player.getX(),
@@ -480,15 +489,15 @@ public class Game implements Runnable {
         player.setDrunk(Boolean.parseBoolean(props.getProperty("playerIsDrunk")));
         player.setHasKey(Boolean.parseBoolean(props.getProperty("playerHasKey")));
 
-
         int savedDrunkTimer = Integer.parseInt(props.getProperty("playerDrunkTimer"));
         if (savedDrunkTimer > 0) {
-            player.setDrunk(false);
+            player.setDrunk(true);
             player.startDrunk(savedDrunkTimer);
         } else {
             player.setDrunk(false);
             player.setDrunkTimer(0);
         }
+
         // 3. Timer
         long savedElapsed = Long.parseLong(props.getProperty("elapsedTime"));
         this.startTime = System.currentTimeMillis() - savedElapsed;
@@ -527,7 +536,18 @@ public class Game implements Runnable {
             float ex = Float.parseFloat(props.getProperty("enemy_" + i + "_x"));
             float ey = Float.parseFloat(props.getProperty("enemy_" + i + "_y"));
             String type = props.getProperty("enemy_" + i + "_type");
-            EnemyType eType = type.equals("ORC1") ? EnemyType.ORC_WARRIOR : EnemyType.ORC_BRUTE;
+
+            EnemyType eType;
+            switch(type) {
+                case "ORC_WARRIOR": eType = EnemyType.ORC_WARRIOR; break;
+                case "ORC_BRUTE": eType = EnemyType.ORC_BRUTE; break;
+                case "ORC_BOSS": eType = EnemyType.ORC_BOSS; break;
+                case "NATURE_SLIME": eType = EnemyType.NATURE_SLIME; break;
+                case "POISON_SLIME": eType = EnemyType.POISON_SLIME; break;
+                case "FIRE_SLIME": eType = EnemyType.FIRE_SLIME; break;
+                default: eType = EnemyType.ORC_WARRIOR; // Fallback de siguranță
+            }
+
             Enemy newEnemy = EnemyFactory.createEnemy(eType, this, ex, ey);
             entityManager.addEnemy(newEnemy);
         }
