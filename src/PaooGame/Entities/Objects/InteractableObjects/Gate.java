@@ -21,12 +21,6 @@ public class Gate extends InteractiveEntity {
             if (p.hasKey) {
                 isOpen = true;
                 p.hasKey = false;
-                System.out.println("ai deschis poarta bai băiatule!");
-
-
-
-            } else {
-                System.out.println("ce vreri?");
             }
         }
         else
@@ -37,6 +31,7 @@ public class Gate extends InteractiveEntity {
             }
         }
     }
+
     @Override
     public void Draw(Graphics g) {
 
@@ -56,11 +51,7 @@ public class Gate extends InteractiveEntity {
             g.setColor(Color.WHITE);
             g.drawString(mesaj, (int) x - 21, (int) y - 11);
         }
-      //  g.setColor(Color.RED);
-      //  g.drawRect(interactBounds.x, interactBounds.y, interactBounds.width, interactBounds.height);
     }
-
-
 
     public boolean getIsOpen(){return isOpen;}
     public void setOpen(boolean open) { this.isOpen= open; }

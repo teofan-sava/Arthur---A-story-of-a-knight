@@ -19,7 +19,6 @@ public abstract class Slime extends Enemy {
     public Slime(Game game, float x, float y, int health, int damage) {
         super(game, x, y, 64, 64, health, damage);
         this.random = new Random();
-        this.scoreValue = 30;
         this.patrolSpeed = 0.4f;
         this.chaseSpeed = 0.8f;
     }

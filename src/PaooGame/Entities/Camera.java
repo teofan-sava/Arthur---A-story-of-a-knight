@@ -14,11 +14,11 @@ public class Camera {
     }
 
 
-    public void centerOnPlayer(PaooGame.Entities.Player player, int mapWidthPixels, int mapHeightPixels) {
+    public void centerOnPlayer(Entity entity, int mapWidthPixels, int mapHeightPixels) {
 
 
-        xOffset = player.getX() - (screenWidth / 2.0f) / zoom + 32;
-        yOffset = player.getY() - (screenHeight / 2.0f) / zoom + 32;
+        xOffset = entity.getX() - (screenWidth / 2.0f) / zoom + 32;
+        yOffset = entity.getY() - (screenHeight / 2.0f) / zoom + 32;
 
 
         float visibleWidth = screenWidth / zoom;

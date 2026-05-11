@@ -88,6 +88,18 @@ public class MenuButton {
             case "EXIT":
                 System.exit(0);
                 break;
+            case "LEADERBOARD":
+                game.setPreviousState(game.getCurrentState());
+                game.setCurrentState(Game.GameState.LEADERBOARD);
+                break;
+            case "SUBMIT SCORE":
+                String finalName = game.getPlayerNameInput().toString();
+                if (finalName.isEmpty()) finalName = "Unknown Hero";
+                int finalScore = game.getPlayer().getScore();
+                int finalTime = (int)(game.getElapsedTime() / 1000);
+                game.getLeaderBoardManager().addScore(finalName, finalScore, finalTime);
+                game.setCurrentState(Game.GameState.LEADERBOARD);
+                break;
         }
     }
 
@@ -120,7 +132,6 @@ public class MenuButton {
     private boolean hoverArea() {
         int mX = game.getMouseManager().getMouseX();
         int mY = game.getMouseManager().getMouseY();
-
         return mX >= x && mX <= x + width && mY >= y && mY <= y + height;
     }
 }

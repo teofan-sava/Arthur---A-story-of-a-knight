@@ -43,15 +43,6 @@ public class WineBarrel extends InteractiveEntity {
             g.setColor(Color.WHITE);
             g.drawString(mesaj, (int) x - 5, (int) y - 11);
         }
-
-     /*   Rectangle cb = getCollisionBounds();
-        g.setColor(Color.GREEN);
-        g.drawRect(cb.x, cb.y, cb.width, cb.height);
-
-        g.setColor(Color.RED);
-        g.drawRect(interactBounds.x, interactBounds.y, interactBounds.width, interactBounds.height);
-
-      */
     }
     public void setState(int state) { this.state = state; }
     public int getState(){return state;}

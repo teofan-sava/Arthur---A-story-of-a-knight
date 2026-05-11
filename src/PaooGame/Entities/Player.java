@@ -14,6 +14,9 @@ public class Player extends Creature {
     private int walkSpeed = 2;        // Viteze de mers
     private int runSpeed = 5;         // și alergat
 
+    private float velX = 0; // Viteza curentă pe orizontală
+    private float velY = 0; // Viteza curentă pe verticală
+
     private final int REACH_UP = 22;
     private final int REACH_DOWN = 25;
     private final int REACH_SIDE = 24;
@@ -44,10 +47,10 @@ public class Player extends Creature {
 
         super(game, x, y, 64, 64, 10, 2);
 
-        this.boundsX = 20;
-        this.boundsY = 20;
-        this.boundsWidth = 20;
-        this.boundsHeight = 26;
+        this.boundsX = 25;
+        this.boundsY = 25;
+        this.boundsWidth = 15;
+        this.boundsHeight = 18;
         this.speed = walkSpeed;
 
         initAnimations();
@@ -157,33 +160,66 @@ public class Player extends Creature {
 
         float oldX = x;
         float oldY = y;
-        float speed = game.GetKeyManager().run ? runSpeed : walkSpeed;
+        float targetSpeed = game.GetKeyManager().run ? runSpeed : walkSpeed;
 
-        if (isSlowed) { speed *= 0.6f; }
-        if (onStairs()) { speed *= 0.75f; }
+        if (isSlowed) { targetSpeed *= 0.6f; }
+        if (onStairs()) { targetSpeed *= 0.75f; }
 
-        float nextX = x;
-        float nextY = y;
+        boolean isIceLevel = (game.getLevelManager().getCurrentLevelIndex() == 1);
+
+        float friction = isIceLevel ? 0.95f : 0.5f;
+        float acceleration = isIceLevel ? 0.15f : 1.0f;
+
+        if (isDrunk) {
+            acceleration = -acceleration;
+        }
 
         if (game.GetKeyManager().up) {
-            nextY -= speed;
+            velY -= acceleration;
             lastDirection = "UP";
         }
         if (game.GetKeyManager().down) {
-            nextY += speed;
+            velY += acceleration;
             lastDirection = "DOWN";
         }
         if (game.GetKeyManager().left) {
-            nextX -= speed;
+            velX -= acceleration;
             lastDirection = "LEFT";
         }
         if (game.GetKeyManager().right) {
-            nextX += speed;
+            velX += acceleration;
             lastDirection = "RIGHT";
         }
 
-        if (canMove(nextX, y)) x = nextX;
-        if (canMove(x, nextY)) y = nextY;
+        if (!game.GetKeyManager().up && !game.GetKeyManager().down) {
+            velY *= friction;
+        }
+        if (!game.GetKeyManager().left && !game.GetKeyManager().right) {
+            velX *= friction;
+        }
+
+        if (velX > targetSpeed) velX = targetSpeed;
+        if (velX < -targetSpeed) velX = -targetSpeed;
+        if (velY > targetSpeed) velY = targetSpeed;
+        if (velY < -targetSpeed) velY = -targetSpeed;
+
+        if (Math.abs(velX) < 0.1f) velX = 0;
+        if (Math.abs(velY) < 0.1f) velY = 0;
+
+        float nextX = x + velX;
+        float nextY = y + velY;
+
+        if (canMove(nextX, y)) {
+            x = nextX;
+        } else {
+            velX = 0;
+        }
+
+        if (canMove(x, nextY)) {
+            y = nextY;
+        } else {
+            velY = 0;
+        }
 
         return (x != oldX || y != oldY);
     }
@@ -291,16 +327,12 @@ public class Player extends Creature {
 
     public void startDrunk(int ticks) {
         if (!isDrunk) {
-            runSpeed = -runSpeed;
-            walkSpeed = -walkSpeed;
-            isDrunk = !isDrunk;
+            isDrunk = true;
         }
         drunkTimer = ticks;
     }
 
     public void setDrunkness() {
-        runSpeed = -runSpeed;
-        walkSpeed = -walkSpeed;
         isDrunk = !isDrunk;
     }
 
@@ -389,7 +421,6 @@ public class Player extends Creature {
             currentIconX += iconSize + 10;
         }
     }
-
     public boolean isHasKey() {
         return hasKey;
     }

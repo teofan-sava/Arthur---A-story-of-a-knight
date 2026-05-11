@@ -1,5 +1,6 @@
 package PaooGame.Entities;
 
+import PaooGame.Entities.Objects.InteractableObjects.BladeTrap;
 import PaooGame.Entities.Objects.InteractableObjects.StaticObjects;
 import PaooGame.Entities.Objects.InteractableObjects.WineBarrel;
 import PaooGame.Game;
@@ -39,7 +40,7 @@ public abstract class Creature extends Entity {
 
     // Metoda de damage este acum universală pentru orice creatură
     public void TakeDamage(int damage) {
-        if (isDead) return;
+        if (isDead || isHurt) return;
 
         health -= damage;
         isHurt = true;
@@ -96,7 +97,6 @@ public abstract class Creature extends Entity {
     // Update va fi implementat diferit (tastatură vs AI), deci rămâne abstract
     public abstract void Update();
 
-
     protected boolean onStairs() {
         //verificam mijlocul părții de jos a personajului
         int centerX = (int) (x + 32);
@@ -145,24 +145,34 @@ public abstract class Creature extends Entity {
             }
         }
 
-        if (game.getChest() != null && game.getChest().getCollisionBounds().contains(px, py)) {
+
+        if (game.getLevelManager().getChest() != null && game.getLevelManager().getChest().getCollisionBounds().contains(px, py)) {
+           return true;
+        }
+
+
+        if (game.getLevelManager().getGate() != null && !game.getLevelManager().getGate().getIsOpen() && game.getLevelManager().getGate().getCollisionBounds().contains(px, py)) {
             return true;
         }
 
-        if (game.getGate() != null && !game.getGate().getIsOpen() && game.getGate().getCollisionBounds().contains(px, py)) {
-            return true;
-        }
 
-        if (game.getWine() != null) {
-            for (WineBarrel barrel : game.getWine()) {
+        if (game.getLevelManager().getWine() != null) {
+            for (WineBarrel barrel : game.getLevelManager().getWine()) {
                 if (barrel.getCollisionBounds().contains(px, py)) {
                     return true;
                 }
             }
         }
-        if (game.getStaticObjects() != null) {
-            for (StaticObjects obj : game.getStaticObjects()) {
+        if (game.getLevelManager().getStaticObjects() != null) {
+            for (StaticObjects obj : game.getLevelManager().getStaticObjects()) {
                 if (obj.getCollisionBounds().contains(px, py)) {
+                    return true;
+                }
+            }
+        }
+        if (game.getLevelManager() != null && game.getLevelManager().getBladeTraps() != null) {
+            for (Entity blade : game.getLevelManager().getBladeTraps()) {
+                if (blade.getCollisionBounds(0, 0).contains(px, py)) {
                     return true;
                 }
             }

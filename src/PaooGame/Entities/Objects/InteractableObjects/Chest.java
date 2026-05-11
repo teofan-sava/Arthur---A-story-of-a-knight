@@ -17,11 +17,9 @@ public class Chest extends InteractiveEntity {
     protected void onInteract(Player p) {
         if (state == 0) {
             state = 1;
-            System.out.println("You have opened the chest");
         } else if (state == 1) {
             state = 2;
             p.hasKey = true;
-            System.out.println("You have took the key");
         }
     }
 
@@ -48,15 +46,6 @@ public class Chest extends InteractiveEntity {
             g.setColor(Color.WHITE);
             g.drawString(mesaj, (int) x - 5, (int) y - 11);
         }
-
-      /*  Rectangle cb = getCollisionBounds();
-        g.setColor(Color.GREEN);
-        g.drawRect(cb.x, cb.y, cb.width, cb.height);
-
-       g.setColor(Color.RED);
-       g.drawRect(interactBounds.x, interactBounds.y, interactBounds.width, interactBounds.height);
-       */
-
     }
 
     public int getState(){return state;}

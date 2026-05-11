@@ -5,10 +5,12 @@ import java.awt.event.KeyListener;
 
 public class KeyManager implements KeyListener {
     private boolean[] keys; // Tablou pentru toate tastele posibile
-    public boolean up, down, left, right, run, attack, interact, esc; // Tastele noastre de interes
+    private boolean[] lastKeys; // Tablou pentru toate tastele posibile
+    public boolean up, down, left, right, run, attack, interact, esc, backspace; // Tastele noastre de interes
 
     public KeyManager() {
         keys = new boolean[256];
+        lastKeys = new boolean[256];
     }
 
     public void Update() {
@@ -22,6 +24,15 @@ public class KeyManager implements KeyListener {
         attack = keys[KeyEvent.VK_SPACE];
         interact = keys[KeyEvent.VK_E];
         esc = keys[KeyEvent.VK_ESCAPE];
+        backspace = keys[KeyEvent.VK_BACK_SPACE];
+    }
+    public void postUpdate() {
+        System.arraycopy(keys, 0, lastKeys, 0, keys.length);
+    }
+
+    public boolean isKeyJustPressed(int keyCode) {
+        if (keyCode < 0 || keyCode >= keys.length) return false;
+        return keys[keyCode] && !lastKeys[keyCode];
     }
 
     @Override

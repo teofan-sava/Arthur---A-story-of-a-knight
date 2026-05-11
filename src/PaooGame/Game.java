@@ -1,5 +1,6 @@
 package PaooGame;
 
+
 import PaooGame.Entities.*;
 import PaooGame.Entities.Objects.InteractableObjects.Chest;
 import PaooGame.Entities.Objects.InteractableObjects.Gate;
@@ -12,6 +13,7 @@ import PaooGame.Graphics.Map;
 import PaooGame.MouseManager;
 
 import java.awt.*;
+import java.awt.event.KeyEvent;
 import java.awt.image.BufferStrategy;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -28,24 +30,20 @@ public class Game implements Runnable {
     private LevelManager levelManager;
     private Graphics g;
     private SoundManager backgroundMusic;
-
+    private LeaderBoardManager leaderBoardManager;
     private KeyManager keyManager;
     private MouseManager mouseManager;
     private boolean escPressedLastFrame = false;
-
     private Map[] maps;
     private Map currentMap;
-    private Gate gate;
-    private Chest chest;
-    private ArrayList<WineBarrel> wine = new ArrayList<>();
     private Camera camera;
-    private FogOfWar fogOfWar;
-    private ArrayList<StaticObjects> objs = new ArrayList<>();
     public enum GameState{
         MENU,
         PLAYING,
         PAUSE,
         SETTINGS,
+        LEADERBOARD,
+        WIN,
         CONTROLS
     }
 
@@ -53,20 +51,22 @@ public class Game implements Runnable {
     private GameState previousState = GameState.MENU;
     private boolean isMuted = false;
     private boolean isFullscreen = false;
-
+    private StringBuilder playerNameInput = new StringBuilder("");
+    private final int MAX_NAME_LENGTH = 15;
     // Main Menu Buttons
-    private MenuButton btnStart, btnLoad, btnSettingsMenu, btnExit;
+    private MenuButton btnStart, btnLoad, btnSettingsMenu, btnExit, btnLeaderBoard;
     // Pause Menu Buttons
     private MenuButton btnResume, btnSave, btnSettingsPause, btnMainMenu;
     // Settings Menu Buttons
     private MenuButton btnBack, btnControls;
     // Butoanele din Settings
     private MenuButton btnToggleSound, btnToggleFS;
+    // Buton din WIN state
+    private MenuButton btnSubmit;
 
     private long startTime;
     private long pauseStart;
-
-    private NPC npc;
+    private long winTime;
 
     public Game(String title, int width, int height) {
         // Obiectul GameWindow este creat initial, dar fereastra e construita in InitGame()
@@ -81,7 +81,8 @@ public class Game implements Runnable {
         btnStart = new MenuButton(this, centerX, 400, 210, 70, "NEW GAME");
         btnLoad = new MenuButton(this, centerX, 500, 210, 70, "LOAD GAME");
         btnSettingsMenu = new MenuButton(this, centerX, 600, 210, 70, "SETTINGS");
-        btnExit = new MenuButton(this, centerX, 700, 210, 70, "EXIT");
+        btnLeaderBoard= new MenuButton(this, centerX, 700, 210, 70, "LEADERBOARD");
+        btnExit = new MenuButton(this, centerX, 800, 210, 70, "EXIT");
 
         // Butoane Meniu Pauză
         btnResume = new MenuButton(this, centerX, 300, 210, 70, "RESUME");
@@ -94,6 +95,9 @@ public class Game implements Runnable {
         btnToggleFS = new MenuButton(this, centerX, 500, 210, 70, "FULL SCREEN");
         btnControls = new MenuButton(this, centerX, 600, 210, 70, "CONTROLS");
         btnBack = new MenuButton(this, centerX, 800, 210, 70, "BACK");
+
+        // Buton din WIN state
+        btnSubmit = new MenuButton(this, centerX, 600, 210, 70, "SUBMIT SCORE");
     }
 
     private void InitGame() {
@@ -115,15 +119,12 @@ public class Game implements Runnable {
         maps[1] = new Map("/Maps/Level2.json");
         maps[2] = new Map("/Maps/Level3.json");
         currentMap = maps[0];
-        objs.clear();
-        addStaticObjects();
         // Inițializare Manageri și Entități
-        levelManager = new LevelManager(this);
         player = new Player(this, 445, 285);
-        npc = new NPC(this, 2540, 895);
+        levelManager = new LevelManager(this, player);
         entityManager = new EntityManager(player);
         camera = new Camera(1920, 1080);
-
+        leaderBoardManager = new LeaderBoardManager();
         // Inițializare Muzică
         backgroundMusic = new SoundManager();
         backgroundMusic.load("/audio/soundtrack.wav");
@@ -200,7 +201,6 @@ public class Game implements Runnable {
             }
         }
     }
-
     public long getElapsedTime() {
         if (currentState == GameState.PAUSE) {
             // Dacă e pauză, returnăm timpul scurs până la momentul apăsării pauzei
@@ -210,10 +210,12 @@ public class Game implements Runnable {
         if (currentState == GameState.MENU) {
             return 0;
         }
+        if (currentState == GameState.WIN) {  // ← adaugă asta
+            return winTime - startTime;
+        }
         // Altfel, timpul real minus timpul de start ajustat
         return System.currentTimeMillis() - startTime;
     }
-
     private void Update() {
         keyManager.Update();
 
@@ -241,6 +243,11 @@ public class Game implements Runnable {
                 btnLoad.Update();
                 btnSettingsMenu.Update();
                 btnExit.Update();
+                btnLeaderBoard.Update();
+                break;
+            case LEADERBOARD:
+                btnBack.Update();
+                if (keyManager.esc) currentState = GameState.MENU;
                 break;
 
             case PAUSE:
@@ -257,6 +264,11 @@ public class Game implements Runnable {
                 btnBack.Update();
                 break;
 
+            case WIN:
+                handleNameInput();
+                btnSubmit.Update();
+                break;
+
             case CONTROLS:
                 if (keyManager.esc) {
                     currentState = GameState.SETTINGS;
@@ -264,30 +276,24 @@ public class Game implements Runnable {
                 break;
 
             case PLAYING:
-                if (levelManager != null) levelManager.Update();
-                if (entityManager != null) entityManager.Update();
-                if (npc != null) npc.Update();
-                if (chest != null) chest.Update();
-                if (gate != null) gate.Update();
-                if (fogOfWar != null && player != null) fogOfWar.Update(player);
-                if (wine != null) {
-                    for (WineBarrel i : wine) i.Update();
+                if (levelManager != null) {
+                    levelManager.Update();
+                    levelManager.updateEnvironment();
                 }
-
-                if (currentMap != null && player != null) {
-                    camera.centerOnPlayer(player, currentMap.getWidthInPixels(), currentMap.getHeightInPixels());
+                if (entityManager != null) entityManager.Update();
+                if (currentMap != null && player != null){
+                  camera.centerOnPlayer(player, currentMap.getWidthInPixels(), currentMap.getHeightInPixels());
                 }
                 break;
         }
+        keyManager.postUpdate();
     }
-
     public void pauseGame() {
         if (currentState == GameState.PLAYING) {
             pauseStart = System.currentTimeMillis();
             currentState = GameState.PAUSE;
         }
     }
-
     public void resumeGame() {
         if (currentState == GameState.PAUSE) {
             long pauseDuration = System.currentTimeMillis() - pauseStart;
@@ -303,13 +309,34 @@ public class Game implements Runnable {
             entityManager.getEnemies().clear();
         }
     }
-
     public void nextLevel()
     {
         int thisLevel = levelManager.getCurrentLevelIndex();
         levelManager.startTransition(thisLevel + 1);
         currentMap = maps[thisLevel + 1];
     }
+
+    private void handleNameInput() {
+        // A-Z
+        for (int i = KeyEvent.VK_A; i <= KeyEvent.VK_Z; i++) {
+            if (keyManager.isKeyJustPressed(i)) {
+                if (playerNameInput.length() < MAX_NAME_LENGTH) {
+                    playerNameInput.append((char) i);
+                }
+            }
+        }
+        // space
+        if (keyManager.isKeyJustPressed(KeyEvent.VK_SPACE)) {
+            if (playerNameInput.length() < MAX_NAME_LENGTH && playerNameInput.length() > 0) {
+                playerNameInput.append(" ");
+            }
+        }
+        // delete
+        if (keyManager.isKeyJustPressed(KeyEvent.VK_BACK_SPACE) && playerNameInput.length() > 0) {
+            playerNameInput.deleteCharAt(playerNameInput.length() - 1);
+        }
+    }
+
 
     private void Draw() {
         bs = wnd.GetCanvas().getBufferStrategy();
@@ -336,15 +363,18 @@ public class Game implements Runnable {
                 currentMap.DrawLayer(g, 0, null, camera);
                 currentMap.DrawLayer(g, 1, null, camera);
             }
+            if (levelManager.getCurrentLevelIndex()==1) {
+                levelManager.drawTraps(g);
 
+            }
             ArrayList<Entity> renderList = new ArrayList<>();
-            renderList.addAll(objs);
-            if (gate != null) gate.Draw(g);
-            if (chest != null) renderList.add(chest);
-            if (wine != null) renderList.addAll(wine);
+            if(levelManager.getStaticObjects() != null) renderList.addAll(levelManager.getStaticObjects());
+            if (levelManager.getGate() != null) levelManager.getGate().Draw(g);
+            if (levelManager.getChest() != null) renderList.add(levelManager.getChest());
+            if (levelManager.getWine() != null) renderList.addAll(levelManager.getWine());
             if (entityManager != null) renderList.addAll(entityManager.getEnemies());
             if(player != null) renderList.add(player);
-            if (npc != null) renderList.add(npc);
+            if (levelManager.getNpc() != null) renderList.add(levelManager.getNpc());
 
             renderList.sort((e1, e2) -> {
                 float y1 = e1.getY() + e1.getHeight();
@@ -364,7 +394,8 @@ public class Game implements Runnable {
             }
             if(levelManager.getCurrentLevelIndex()==0)
                 g.drawImage(Assets.objectsMap.get("skull"), 2125,1050, 48*2,64*2 , null);
-            if (fogOfWar != null) fogOfWar.Draw(g, camera);
+
+            if (levelManager.getFogOfWar() != null)levelManager.getFogOfWar().Draw(g, camera);
 
             // Resetează transformările camerei pentru a desena UI pe ecran fix
             g2d.setTransform(oldTransform);
@@ -394,6 +425,7 @@ public class Game implements Runnable {
             btnLoad.Draw(g);
             btnSettingsMenu.Draw(g);
             btnExit.Draw(g);
+            btnLeaderBoard.Draw(g);
         } else if (currentState == GameState.SETTINGS) {
             g.drawImage(Assets.menuBackground, 0, 0, currentWidth, currentHeight, null);
             btnToggleSound.Draw(g);
@@ -421,6 +453,13 @@ public class Game implements Runnable {
             g.setFont(new Font("Arial", Font.BOLD, 24));
             g.drawString("Press ESC to return", currentWidth / 2 - 120, yPos + imgH + 40);
         }
+        else if (currentState == GameState.WIN) {
+            drawWinScreen(g);
+        }
+        else if (currentState == GameState.LEADERBOARD)
+        {
+        drawLeaderboard(g);
+        }
 
         if (levelManager != null) {
             levelManager.Draw(g2d, currentWidth, currentHeight);
@@ -429,28 +468,90 @@ public class Game implements Runnable {
         bs.show();
         g.dispose();
     }
+    private void drawLeaderboard(Graphics g) {
+        int W = wnd.GetWndWidth();
+        int H = wnd.GetWndHeight();
 
-    public void addStaticObjects()
-    {
-        objs.add(createStaticObject(2720, 192, 32*3, 48*3, Assets.objectsMap.get("redBanner")));
-        objs.add(createStaticObject(2950, 192, 32*3, 48*3, Assets.objectsMap.get("redBanner")));
-        objs.add(createStaticObject(1200-96, 3025, 48*2, 64*2, Assets.objectsMap.get("shelfWithSupplies")));
-        objs.add(createStaticObject(1200, 3025, 48*2, 64*2, Assets.objectsMap.get("shelfWithSupplies")));
-        objs.add(createStaticObject(1200+96, 3025, 48*2, 64*2, Assets.objectsMap.get("shelfWithSupplies")));
-        objs.add(createStaticObject(1200+2*96, 3025, 48*2, 64*2, Assets.objectsMap.get("shelfWithSupplies")));
-        objs.add(createStaticObject(1200+3*96, 3025, 48*2, 64*2, Assets.objectsMap.get("emptyShelf")));
-        objs.add(createStaticObject(2225+96, 3025, 48*2, 64*2, Assets.objectsMap.get("weaponRack")));
-        objs.add(createStaticObject(2225+2*96, 3025, 48*2, 64*2, Assets.objectsMap.get("weaponRack")));
-        objs.add(createStaticObject(2225+3*96, 3025, 48*2, 64*2, Assets.objectsMap.get("weaponRack")));
-        objs.add(createStaticObject(2225, 3025, 48*2, 64*2, Assets.objectsMap.get("emptyWeaponRack")));
-        objs.add(createStaticObject(144, 96, 96, 96, Assets.objectsMap.get("closedSteelGate")));
+        //Wallpaper
+        g.drawImage(Assets.menuBackground, 0, 0, W, H, null);
+
+        //overlay for the leaderboard
+        g.setColor(new Color(0, 0, 0, 200));
+        g.fillRect(100, 100, W - 200, H - 200);
+
+        //title
+        g.setFont(new Font("Arial", Font.BOLD, 40));
+        g.setColor(new Color(255, 215, 0));
+        FontMetrics fmTitle = g.getFontMetrics();
+        String title = "TOP 10 HEROES";
+        int titleX = W / 2 - fmTitle.stringWidth(title) / 2;
+        g.drawString(title, titleX, 160);
+
+        //colomn
+        g.setFont(new Font("Arial", Font.BOLD, 25));
+        g.setColor(Color.WHITE);
+        int headerY = 220;
+        g.drawString("No.",  150, headerY);
+        g.drawString("Name", 300, headerY);
+        g.drawString("Score", 600, headerY);
+        g.drawString("Time", 800, headerY);
+
+        //separator line
+        g.setColor(new Color(255, 215, 0));
+        g.drawLine(150, headerY + 10, 900, headerY + 10);
+
+        //data from database
+        int startY = headerY + 45;
+        int spacingY = 45;
+        ArrayList<String[]> scores = leaderBoardManager.getTopScores();
+
+        for (int i = 0; i < scores.size(); i++) {
+            //
+            if (i == 0)      g.setColor(new Color(255, 215, 0));   // gold
+            else if (i == 1) g.setColor(new Color(188, 198, 204)); // silver
+            else if (i == 2) g.setColor(new Color(205, 127, 50));  // bronze
+            else             g.setColor(new Color(169, 169, 169));  // gray
+
+            String[] row = scores.get(i);
+            int currentY = startY + (i * spacingY);
+            g.drawString(row[0], 150, currentY); // rank
+            g.drawString(row[1], 300, currentY); // name
+            g.drawString(row[2], 600, currentY); // score
+            g.drawString(row[3], 800, currentY); // time
+        }
+
+        //back button
+        btnBack.Draw(g);
     }
+    private void drawWinScreen(Graphics g) {
+        g.drawImage(Assets.menuBackground, 0, 0, wnd.GetWndWidth(), wnd.GetWndHeight(), null);
 
-    public StaticObjects createStaticObject(int x, int y, int w, int h,BufferedImage image)
-    {
-        return new StaticObjects(this, x,y,w,h, image);
+        g.setColor(new Color(0, 0, 0, 180));
+        g.fillRect(0, 0, wnd.GetWndWidth(), wnd.GetWndHeight());
+
+        //title
+        g.setColor(Color.YELLOW);
+        g.setFont(new Font("Arial", Font.BOLD, 50));
+        FontMetrics fm = g.getFontMetrics();
+        String victoryText = "VICTORY!";
+        g.drawString(victoryText, wnd.GetWndWidth() / 2 - fm.stringWidth(victoryText) / 2, 200);
+
+        //statistics
+        g.setColor(Color.WHITE);
+        g.setFont(new Font("Arial", Font.PLAIN, 30));
+        g.drawString("Final Score: " + player.getScore(), wnd.GetWndWidth()/2 - 100, 300);
+        g.drawString("Time: " + leaderBoardManager.formatTime((int)(getElapsedTime()/1000)), wnd.GetWndWidth()/2 - 80, 350);
+
+        //Your name
+        g.drawString("Enter Your Name:", wnd.GetWndWidth()/2 - 120, 450);
+        g.setColor(Color.GRAY);
+        g.fillRect(wnd.GetWndWidth()/2 - 150, 480, 300, 50);
+        g.setColor(Color.WHITE);
+        g.drawRect(wnd.GetWndWidth()/2 - 150, 480, 300, 50);
+        g.drawString(playerNameInput.toString() + "|", wnd.GetWndWidth()/2 - 140, 515);
+
+        btnSubmit.Draw(g);
     }
-
     public void saveProgress() {
         SaveManager.save(
                 player.getX(),
@@ -461,12 +562,13 @@ public class Game implements Runnable {
                 player.isDrunk(),
                 player.getDrunkTimer(),
                 player.isHasKey(),
+                player.isDead(),
                 levelManager.getCurrentLevelIndex(),
                 entityManager.getEnemies(),
-                getFogOfWar(),
-                gate,
-                chest,
-                wine
+                levelManager.getFogOfWar(),
+                levelManager.getGate(),
+                levelManager.getChest(),
+                levelManager.getWine()
         );
     }
 
@@ -489,13 +591,23 @@ public class Game implements Runnable {
         player.setDrunk(Boolean.parseBoolean(props.getProperty("playerIsDrunk")));
         player.setHasKey(Boolean.parseBoolean(props.getProperty("playerHasKey")));
 
+
         int savedDrunkTimer = Integer.parseInt(props.getProperty("playerDrunkTimer"));
         if (savedDrunkTimer > 0) {
-            player.setDrunk(true);
+            player.setDrunk(false);
             player.startDrunk(savedDrunkTimer);
         } else {
             player.setDrunk(false);
             player.setDrunkTimer(0);
+        }
+
+        boolean isDead = Boolean.parseBoolean(props.getProperty("playerIsDead"));
+        player.setDead(isDead);
+
+        if (!isDead) {
+            player.setCurrentKey("IDLE_DOWN");
+        } else {
+            player.setCurrentKey("DIE_" + player.getLastDirection());
         }
 
         // 3. Timer
@@ -507,26 +619,28 @@ public class Game implements Runnable {
             int cx = (int) Float.parseFloat(props.getProperty("chest_x"));
             int cy = (int) Float.parseFloat(props.getProperty("chest_y"));
             int chestState = Integer.parseInt(props.getProperty("chest_open"));
-
-            chest = new Chest(this, cx, cy);
+            Chest chest = new Chest(this, cx, cy);
             chest.setState(chestState);
+            levelManager.setChest(chest);
+
         }
 
         // 5. Gate
+        Gate gate = levelManager.getGate();
         if (gate != null && props.containsKey("gate_open")) {
-            boolean gateOpen = Boolean.parseBoolean(props.getProperty("gate_open"));
-            gate.setOpen(gateOpen);
+            gate.setOpen(Boolean.parseBoolean(props.getProperty("gate_open")));
+
         }
 
         // 6. WineBarrel
-        this.wine.clear();
+        levelManager.getWine().clear();
         int wineCount = Integer.parseInt(props.getProperty("wineCount"));
         for (int i = 0; i < wineCount; i++) {
             int wx = (int) Float.parseFloat(props.getProperty("wine_" + i + "_x"));
             int wy = (int) Float.parseFloat(props.getProperty("wine_" + i + "_y"));
             WineBarrel wb = new WineBarrel(this, wx, wy);
             wb.setState(Integer.parseInt(props.getProperty("wine_" + i + "_state")));
-            this.wine.add(wb);
+            levelManager.setWine(wb);
         }
 
         // 7. Enemies
@@ -553,6 +667,7 @@ public class Game implements Runnable {
         }
 
         // 8. Fog of War
+        FogOfWar fogOfWar= levelManager.getFogOfWar();
         String fogData = props.getProperty("fogData");
 
         if (fogData != null) {
@@ -629,12 +744,12 @@ public class Game implements Runnable {
     public KeyManager GetKeyManager() {
         return keyManager;
     }
-
-    public void resetWine() {
-        this.wine.clear();
-    }
-
     public void setCurrentState(GameState state) {
+        if (state == GameState.WIN) {
+            winTime = System.currentTimeMillis();
+        } else if (state == GameState.PLAYING && currentState == GameState.MENU) {
+            playerNameInput.setLength(0);
+        }
         this.currentState = state;
     }
 
@@ -649,33 +764,12 @@ public class Game implements Runnable {
     public Player getPlayer() {
         return player;
     }
-
-    public void setGate(Gate gate) {
-        this.gate = gate;
-    }
-
-    public void setChest(Chest chest) {
-        this.chest = chest;
-    }
-
-    public void setWine(WineBarrel barrel) {
-        this.wine.add(barrel);
-    }
-
     public LevelManager getLevelManager() {
         return levelManager;
     }
 
     public Map[] getMaps() {
         return maps;
-    }
-
-    public void setFogOfWar(FogOfWar fow) {
-        this.fogOfWar = fow;
-    }
-
-    public FogOfWar getFogOfWar() {
-        return fogOfWar;
     }
 
     public MouseManager getMouseManager() {
@@ -685,10 +779,11 @@ public class Game implements Runnable {
     public void setStartTime(long startTime) {
         this.startTime = startTime;
     }
-    public Gate getGate() { return gate; }
-    public Chest getChest() { return chest; }
-    public ArrayList<WineBarrel> getWine() { return wine; }
-    public ArrayList<StaticObjects> getStaticObjects() {
-        return objs;
+    public LeaderBoardManager getLeaderBoardManager()
+    {
+        return leaderBoardManager;
+    }
+    public StringBuilder getPlayerNameInput() {
+        return playerNameInput;
     }
 }

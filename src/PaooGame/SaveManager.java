@@ -13,7 +13,7 @@ import java.util.Properties;
 public class SaveManager {
     private static final String SAVE_FILE = "savegame.properties";
 
-    public static void save(float pX, float pY, int pHealth, int score, long elapsedTime, boolean isDrunk, int drunkTimer, boolean hasKey,
+    public static void save(float pX, float pY, int pHealth, int score, long elapsedTime, boolean isDrunk, int drunkTimer, boolean hasKey, boolean isDead,
                             int level, ArrayList<Enemy> enemies, FogOfWar fow,
                             Gate gate, Chest chest, ArrayList<WineBarrel> wineBarrels) {
         Properties props = new Properties();

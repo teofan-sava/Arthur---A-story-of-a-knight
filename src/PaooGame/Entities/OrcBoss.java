@@ -12,7 +12,7 @@ public class OrcBoss extends Orc{
     private boolean hasSummonedThisCycle = false;
 
     public OrcBoss(Game game, float x, float y) {
-        super(game, x, y, 5, 0);
+        super(game, x, y, 20, 0);
 
         this.width = 128;
         this.height = 128;
@@ -21,7 +21,7 @@ public class OrcBoss extends Orc{
         this.boundsWidth = 64;
         this.boundsHeight = 64;
 
-        this.scoreValue = 500;
+        this.scoreValue = 200;
 
         currentKey = "IDLE_DOWN";
 
@@ -93,6 +93,15 @@ public class OrcBoss extends Orc{
                 }
                 attempts++;
             }
+        }
+    }
+
+    @Override
+    protected void handleDeath() {
+        super.handleDeath();
+
+        if (animations.get(currentKey).IsFinished()) {
+            game.setCurrentState(Game.GameState.WIN);
         }
     }
 

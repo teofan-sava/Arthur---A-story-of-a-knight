@@ -1,5 +1,6 @@
 package PaooGame.Graphics;
 
+import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.nio.Buffer;
 import java.util.HashMap;
@@ -10,6 +11,7 @@ public class Assets {
     public static Map<String, BufferedImage> tiles = new HashMap<>();
     public static Map<String, BufferedImage> objectsMap= new HashMap<>();
     public static BufferedImage menuBackground, tutorialImage;
+    public static Map<String, BufferedImage[][]> trapsAnim = new HashMap<>();
 
     public static void Init() {
         loadPlayerAnims();
@@ -99,7 +101,8 @@ public class Assets {
         SpriteSheet objects = new SpriteSheet(ImageLoader.LoadImage("/textures/DungeonTexture/Objects.png"), 16, 16);
         SpriteSheet other_object = new SpriteSheet(ImageLoader.LoadImage("/textures/TrapsAndObjectsTexture/Other_objects.png"), 16, 16);
         SpriteSheet supplies_objects = new SpriteSheet(ImageLoader.LoadImage("/textures/TrapsAndObjectsTexture/supplies_objects.png"),16,16);
-        SpriteSheet trap_animation = new SpriteSheet(ImageLoader.LoadImage("/textures/DungeonTexture/trap_animation.png"),16,16);
+        SpriteSheet spike_trap = new SpriteSheet(ImageLoader.LoadImage("/textures/DungeonTexture/spike_trap.png"),16,16);
+        SpriteSheet arrow_trap = new SpriteSheet(ImageLoader.LoadImage("/textures/TrapsAndObjectsTexture/Arrow.png"), 16, 16);
         addTile(tiles,"floor_s", walls_floor, 1, 6);
         addTile(tiles,"stairs", walls_floor, 10, 8);
 
@@ -144,7 +147,7 @@ public class Assets {
         addTile(tiles,"Stairs_SideRight", walls_floor, 2, 6);
         addTile(tiles,"Stairs_SideDown", walls_floor, 1, 7);
         tiles.put("iceTile", ImageLoader.LoadImage("/textures/DungeonTexture/ice_tile.png"));
-        addTile(tiles, "spikeDown", trap_animation, 0, 2);
+        addTile(tiles, "spikeDown", spike_trap, 0, 0);
         addTile(objectsMap,"closedGate", walls_floor, 7, 21, 2, 2);
         addTile(objectsMap,"openedGate", walls_floor, 3, 21, 2, 2);
         addTile(objectsMap,"closedSteelGate", walls_floor, 5, 21, 2, 2);
@@ -165,6 +168,12 @@ public class Assets {
         objectsMap.put("poison", ImageLoader.LoadImage("/textures/Buffs & Debuffs/Icons_16.png"));
         objectsMap.put("slow", ImageLoader.LoadImage("/textures/Buffs & Debuffs/Icons_10.png"));
         menuBackground = ImageLoader.LoadImage("/textures/BackgroundImageMenu/menu_background.png");
+        trapsAnim.put("spikes", loadAnim("/textures/DungeonTexture/spike_trap.png", 1, 3, 16));
+        trapsAnim.put("bladeTrap", loadAnim("/textures/TrapsAndObjectsTexture/Rotating_blades.png",4,1,48));
+        addTile(objectsMap, "arrow", arrow_trap, 1, 0, 1, 2);
+        addTile(objectsMap, "wallHoleUp", arrow_trap, 0, 0);
+        addTile(objectsMap, "wallHoleSides", arrow_trap, 0, 1);
+
         tutorialImage = ImageLoader.LoadImage(("/textures/BackgroundImageMenu/tutorial.png"));
     }
 
@@ -199,4 +208,14 @@ public class Assets {
             }
             return anim;
         }
+        private static BufferedImage[][] loadAnim (String path,int rows, int framesPerRow, int size){
+        SpriteSheet sheet = new SpriteSheet(ImageLoader.LoadImage(path), size, size);
+        BufferedImage[][] anim = new BufferedImage[rows][framesPerRow];
+        for (int r = 0; r < rows; r++) {
+            for (int f = 0; f < framesPerRow; f++) {
+                anim[r][f] = sheet.crop(f, r);
+            }
+        }
+        return anim;
+    }
     }
